@@ -155,6 +155,30 @@ Enhances search engine indexing and knowledge-graph understanding of developer s
   * Direct Upwork hire CTA with custom Upwork green button styling.
   * Mobile animated hamburger toggle with accessibility attributes (`aria-expanded`, `aria-controls`).
 
+### ⚡ Performance Pass (latest update)
+* **Removed the full-screen 2D particle canvas** (it ran an O(n²) draw loop for the life of the page; the WebGL star field replaces it).
+* **WebGL hero is lighter:** capped at 30 fps, pixel ratio ≤ 1.5 (1 on mobile), no MSAA, ~70% fewer triangles and ~45% fewer stars. Three.js is loaded only when the browser is idle, skipped on low-end devices / Data Saver, paused off-screen or in background tabs, and its GPU memory is released on page unload.
+* **Off-screen pausing:** every section's CSS animations and the typewriter pause when not visible (`.anim-paused`, toggled by an IntersectionObserver).
+* **Fewer GPU layers:** `backdrop-filter` removed from cards/buttons/metrics/timeline (kept on nav, mobile drawer and ⌘K modal); stray `will-change` hints removed; aurora blobs use radial gradients instead of an animated 80px blur; the full-screen `mix-blend-mode` grain overlay was removed; the nav status dot no longer pulses inside the blurred navbar.
+* **CV PDF preview is click-to-load,** so the browser's PDF viewer process (often 50–150 MB) only starts when a visitor asks for it.
+
+### 🧊 V4 3D & Advanced Features
+* **WebGL hero scene (Three.js r160 via CDN ES module):** a morphing wireframe blob driven by a simplex-noise vertex shader with fresnel glow, three orbital rings with satellites, and a 1,600-point star field. Reacts to pointer movement (rotation + distortion energy) and scroll (rotation + camera dolly). Renders only while the hero is visible and the tab is active; falls back to the CSS aurora if WebGL or the CDN is unavailable; renders a single still frame under `prefers-reduced-motion`.
+* **Interactive 3D tech globe** (Skills section): 26 technologies on a Fibonacci sphere, projected with depth-based scale/opacity; drag to spin with momentum, slows on hover, pauses off-screen.
+* **Interactive shell** (`try-me.sh` tab in the About IDE): commands `help, about, skills, projects, experience, contact, social, hire, cv, goto <section>, whoami, date, clear`, with history (↑/↓) and Tab completion. Output is built with `textContent` only (no HTML injection). Also reachable from the ⌘K palette.
+* **3D scroll reveals:** sections swing in with a perspective `rotateX` transition.
+* **3D tilt** on project, service, and "why me" cards; **3D pointer tilt** on the hero name.
+* **Custom cursor** (dot + lagging ring that grows on interactive elements) and **text-decode effect** on section kickers.
+* Note: the site now has one runtime dependency — Three.js, loaded lazily from jsDelivr only for the hero scene.
+
+### ✨ V3 Polish Layer
+* **Hero redesign:** large animated-gradient name headline, aurora background, staggered entrance, focused CTAs (Upwork / Work / CV) plus social icon row, count-up metrics, scroll cue.
+* **Tech marquee:** infinite scrolling strip of technologies below the hero (pauses on hover).
+* **Motion & depth:** scroll progress bar, cursor glow, film-grain overlay, gradient borders on card hover, staggered grid reveals, 3D tilt on project cards, magnetic hero buttons, back-to-top button.
+* **Credentials:** each group shows 6 badges with a "Show all N credentials" toggle.
+* **Services:** 6th "Have something custom in mind?" CTA card.
+* All new motion respects `prefers-reduced-motion`. Styles live in the `V3 POLISH LAYER` block at the end of the `<style>` tag; scripts in the `V3 Interaction Layer` block at the end of the `<script>`.
+
 ### 4. Hero Section & Telemetry HUD
 * **Status Badges:** `Available for Freelance Opportunities on Upwork` & `AI-Accelerated`.
 * **Developer Telemetry HUD:** High-tech header bar with live simulated metrics:
