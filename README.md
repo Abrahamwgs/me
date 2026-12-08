@@ -122,7 +122,7 @@ flowchart TD
 ### 1. Document Head, Meta & SEO
 * **Viewport Configuration:** `viewport-fit=cover` ensures full edge-to-edge rendering on modern notch-screen mobile devices.
 * **Social Graph Tags:** Complete Open Graph (`og:*`) and Twitter Card (`twitter:*`) meta tags for rich link previews on Upwork, LinkedIn, Discord, and Slack.
-* **Data-URI Favicon:** Inline SVG favicon (`AW` monogram on dark background with cyan glow), eliminating extra HTTP roundtrips.
+* **Data-URI Favicon:** Inline SVG favicon (`AW` monogram on charcoal with an electric-blue glow), eliminating extra HTTP roundtrips.
 * **Typography:** Preconnected Google Fonts loading:
   * `Plus Jakarta Sans`: Geometric modern sans-serif for body and UI elements.
   * `JetBrains Mono`: Clean monospace for telemetry headers, code blocks, and metrics.
@@ -153,20 +153,34 @@ Enhances search engine indexing and knowledge-graph understanding of developer s
 * **Navigation Links:** Smooth scrolling links targeting `#about`, `#services`, `#skills`, `#why-me`, `#experience`, `#projects`, and `#credentials`.
 * **Action Utilities:**
   * Quick search button triggering the Command Palette (`⌘K`).
-  * Direct Upwork hire CTA with custom Upwork green button styling.
+  * Direct Upwork hire CTA styled in electric blue.
   * Mobile animated hamburger toggle with accessibility attributes (`aria-expanded`, `aria-controls`).
 
-### ↔️ Whole-Page Horizontal Scroll (latest update)
-* **Desktop (at least 900px wide and 500px tall)**: the site becomes a row of full-screen panels: hero (with the tech marquee), About, Services, Stack, Why Me, Experience, Projects, Badges, CV, and the CTA with the footer. Scrolling down slides the page sideways.
+### 🪶 Memory Pass 2 (latest update)
+* **WebGL hero frees its GPU buffers off screen**: once the hero leaves view, its drawing buffer shrinks to 1×1, which frees about 15–22 MB of colour and depth buffer on a 2× display. It is resized and redrawn as soon as the hero comes back. The desktop pixel-ratio cap also drops from 1.5 to 1.25, so the buffer is about 30% smaller.
+* **Horizontal mode keeps at most two panel layers**: only the panel being scrolled (and the one next to it) is promoted with `will-change`. Panels you've passed use a plain 2D offset instead of `translate3d`, so they no longer each keep a tall GPU texture alive.
+* **Background painted once**: in horizontal mode the glow and grid are painted on the screen-sized sticky view rather than across the roughly 17,700px scroll spacer, so scrolling no longer re-rasterises background tiles.
+* **Hero name shimmer** runs twice on load and then rests. It animated a background position, which repainted the largest text on the page on every frame.
+* Removed a redundant `translateZ(0)` layer on the nav pill (the fixed header is already its own layer).
+
+### 🎨 Charcoal · Sand · Electric Blue Palette
+* **Charcoal** (`#141414`, `#1b1b1d`) for the page, cards and code panels.
+* **Sand** (`#d8c7a3`, `#e9ddc4`) for headings and body text (warm off-whites), section eyebrow labels, the secondary buttons ("View My Work", "View Live Site"), and the second colour in gradients.
+* **Electric blue** (`#3d7eff`, `#7aa7ff`) for the main accent: the Upwork CTAs, links, active nav, status dots, the typed role, focus outlines and the WebGL scene.
+* The palette is stored as `--primary*` and `--sand*` variables in `:root`. A backup of the previous colours is in `../index.before-charcoal-sand-blue.html`.
+
+### ↔️ Whole-Page Horizontal Scroll
+* **Every screen, phones included** (anything at least 360px tall): the site becomes a row of full-screen panels: hero (with the tech marquee), About, Services, Stack, Why Me, Experience, Projects, Badges, CV, and the CTA with the footer. Scrolling down slides the page sideways.
 * **Native scrolling**: the page keeps its real vertical scroll position and maps it onto the horizontal track. Mouse wheel, trackpad, Space/Page Down, the progress bar and scroll restoration therefore all keep working, and nothing intercepts the visitor's scroll. A panel taller than the screen scrolls its own content first, then the page slides on.
 * **Extras**: trackpad side-swipes and Shift+wheel also move between panels, and ← / → jump one panel. Nav links, the command palette, the shell's `goto` command and back-to-top all go to the right panel. Pressing Tab into another panel brings it into view.
-* **Where it doesn't apply**: phones, tablets in portrait, short windows and reduced motion keep the normal vertical page. Resizing switches between the two layouts and keeps the visitor on the same section.
+* **Phones and tablets**: swiping up and down scrolls natively, with momentum, and slides the page. A clear left or right swipe flips to the next or previous panel. Panels are sized to the smallest viewport height (`svh`), so the address bar hiding or showing never re-flows the page mid-scroll. Gestures that start on content that scrolls sideways by itself, such as code blocks, are left to that content.
+* **Where it doesn't apply**: reduced motion and tiny landscape windows (under 360px tall) keep the normal vertical page. Resizing or rotating switches between the two layouts and keeps the visitor on the same section.
 * The panels use `overflow: clip` rather than `hidden`, so the browser can't scroll them out of step with the transforms.
 
 ### ↔️ Projects Strip
 * **Desktop, when whole-page mode is off** (kept as a fallback): the Featured Projects section pins and vertical scrolling slides the cards sideways, with a gradient progress bar, an `01 / 05` counter and a parallax "PROJECTS" word. When the window is short, the cards switch to more compact sizes so their buttons always stay visible.
-* **Whole-page horizontal mode**: the projects show as a normal grid inside their panel, because the page is already moving sideways.
-* **Phones and tablets**: the cards are a native swipe row with snap points and a progress bar.
+* **Whole-page horizontal mode**: the projects show as a normal grid (a single stack on phones) inside their panel, because the page is already moving sideways.
+* **Phones and tablets with whole-page mode off**: the cards are a native swipe row with snap points and a progress bar.
 * A **"More on GitHub"** end card links to the full repository list.
 
 ### 🖼️ 3D Parallax Portrait
@@ -283,39 +297,33 @@ All styling is parameterized through CSS Custom Properties defined at the root:
 
 ```css
 :root {
-  /* Brand Accents */
-  --primary: #38bdf8;             /* Neon Cyan */
-  --primary-hover: #7dd3fc;
-  --primary-dim: rgba(56, 189, 248, 0.12);
-  --primary-glow: rgba(56, 189, 248, 0.28);
-  --primary-border: rgba(56, 189, 248, 0.24);
+  /* Palette: charcoal (surfaces) · sand (text + secondary accent) · electric blue (primary accent) */
+  --primary: #3d7eff;             /* Electric Blue */
+  --primary-hover: #7aa7ff;
+  --primary-dim: rgba(61, 126, 255, 0.12);
+  --primary-glow: rgba(61, 126, 255, 0.28);
+  --primary-border: rgba(61, 126, 255, 0.24);
+  --sand: #d8c7a3;                /* Sand */
+  --sand-light: #e9ddc4;
 
-  /* Secondary Accents */
-  --accent-indigo: #818cf8;
-  --accent-purple: #c084fc;
-  --neon-cyan: #00f0ff;
-  --neon-emerald: #10b981;
+  /* Upwork CTA (electric blue to match the palette) */
+  --upwork: #3d7eff;
 
-  /* Upwork Brand Theme */
-  --upwork: #14a800;
-  --upwork-dim: rgba(20, 168, 0, 0.14);
-  --upwork-glow: rgba(20, 168, 0, 0.35);
+  /* Charcoal Surfaces */
+  --bg: #141414;
+  --bg-surface: #1b1b1d;
+  --card-bg: rgba(27, 27, 29, 0.75);
+  --card-bg-hover: rgba(36, 36, 39, 0.85);
 
-  /* Dark Theme Surfaces */
-  --bg: #030712;
-  --bg-surface: #0b0f19;
-  --card-bg: rgba(11, 15, 25, 0.75);
-  --card-bg-hover: rgba(20, 28, 45, 0.85);
-
-  /* Typography Colors */
-  --text: #f8fafc;
-  --text-soft: #cbd5e1;
-  --muted: #94a3b8;
-  --muted-2: #64748b;
+  /* Sand-tinted Typography */
+  --text: #f4eee3;
+  --text-soft: #d6cdbc;
+  --muted: #a39b8c;
+  --muted-2: #7b7468;
 
   /* Borders & Radii */
-  --border: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(56, 189, 248, 0.4);
+  --border: rgba(243, 236, 223, 0.08);
+  --border-hover: rgba(61, 126, 255, 0.4);
   --radius-sm: 8px;
   --radius: 16px;
   --radius-lg: 24px;
@@ -326,10 +334,10 @@ All styling is parameterized through CSS Custom Properties defined at the root:
 ```
 
 ### 2. Cyberpunk & Telemetry Aesthetic Elements
-* **Background Grid & Radial Glows:** Dual-layer background with subtle cyan, indigo, and green ambient light cones overlaid on a 36px &times; 36px subtle grid matrix.
+* **Background Grid & Radial Glows:** Dual-layer background with a soft electric-blue glow and a faint sand light cone over charcoal, with a 36px &times; 36px sand-tinted grid.
 * **Telemetry Kickers (`.section-kicker-bar`):** Monospaced status bars with section numbering (e.g., `// 01. OVERVIEW & PHILOSOPHY [SPEC: DEV_PROFILE_V2]`).
 * **Crosshair Corners (`.card-crosshair` / `.metric-corner-*`):** Technical plus signs (`+`) positioned at card vertices for a blueprint engineering feel.
-* **Pulsing Status Dots (`.status-dot` / `.hud-led`):** CSS keyframe animated green and cyan indicators showing live readiness.
+* **Pulsing Status Dots (`.status-dot` / `.hud-led`):** CSS keyframe animated electric-blue indicators showing live readiness.
 
 ### 3. Responsive Breakpoints & Media Queries
 * **Desktop (>1024px):** Multi-column project grids, full IDE code workbench, horizontal telemetry HUD.
@@ -341,7 +349,7 @@ All styling is parameterized through CSS Custom Properties defined at the root:
 
 ### 4. Accessibility & Motion Control
 * **`prefers-reduced-motion` Media Query:** Automatically halts the canvas particle engine, disables typewriter animations (defaults to static text), and skips reveal transitions to respect user preferences.
-* **Strict Focus Visibility:** High-contrast cyan outline (`2px solid var(--primary)`) with positive offset (`outline-offset: 3px`) for all keyboard navigators.
+* **Strict Focus Visibility:** High-contrast electric-blue outline (`2px solid var(--primary)`) with positive offset (`outline-offset: 3px`) for all keyboard navigators.
 * **Touch Optimization:** `touch-action: manipulation` applied to interactive targets to eliminate double-tap zoom delays on mobile browsers.
 
 ---
