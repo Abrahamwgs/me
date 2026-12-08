@@ -152,11 +152,20 @@ Enhances search engine indexing and knowledge-graph understanding of developer s
 * **Brand Identity:** Avatar pill (`AW`) with live `DEV_READY` pulsing status dot.
 * **Navigation Links:** Smooth scrolling links targeting `#about`, `#services`, `#skills`, `#why-me`, `#experience`, `#projects`, and `#credentials`.
 * **Action Utilities:**
-  * Quick search button triggering the Command Palette (`⌘K`).
+  * Day / night mode toggle (sun / moon), remembered between visits. The Command Palette opens with `⌘K` / `Ctrl+K`.
   * Direct Upwork hire CTA styled in electric blue.
   * Mobile animated hamburger toggle with accessibility attributes (`aria-expanded`, `aria-controls`).
 
-### 🪶 Memory Pass 2 (latest update)
+### ☀️ Day Mode (latest update)
+* **Toggle**: the sun/moon button left of "Hire on Upwork", the ⌘K palette entry "Toggle Day / Night Mode", or `theme day|night` in the try-me shell.
+* **Saved and flash-free**: the choice is stored in `localStorage` (`aw-theme`), and a tiny script in `<head>` applies it before first paint. Night (charcoal) is the default for first-time visitors. The browser `theme-color` updates too.
+* **How it works**: colours in the CSS are written as `rgba(var(--ink-rgb), a)`, `rgba(var(--surface-rgb), a)`, `rgba(var(--sand-rgb), a)` and so on, plus `--text`, `--muted` and `--primary`. `html.day` swaps those values to sand paper `#f3eee4`, charcoal ink `#161618`, bronze sand `#7a5c2b` and a deeper electric blue `#1f5af0`. All body text keeps at least 4.5:1 contrast. Shadows are scaled down through `--shadow-k`.
+* **Stays dark on purpose**: the IDE code window, the CV viewer and the portrait name tag carry `.keep-dark`, which restores the night values inside them.
+* **Special cases**: the primary button becomes charcoal with sand text, and the additive WebGL hero is inverted into ink-blue lines through a CSS filter, since glow disappears on paper.
+* **Transition**: the new theme grows as a circle from the button (View Transitions). Other browsers get a 0.4s colour fade, and reduced-motion users get an instant switch.
+* **Fix**: the ⌘K palette and the toast markup sat after the script that looks them up, so ⌘K and the "copied" toasts silently did nothing. Both now sit above the script.
+
+### 🪶 Memory Pass 2
 * **WebGL hero frees its GPU buffers off screen**: once the hero leaves view, its drawing buffer shrinks to 1×1, which frees about 15–22 MB of colour and depth buffer on a 2× display. It is resized and redrawn as soon as the hero comes back. The desktop pixel-ratio cap also drops from 1.5 to 1.25, so the buffer is about 30% smaller.
 * **Horizontal mode keeps at most two panel layers**: only the panel being scrolled (and the one next to it) is promoted with `will-change`. Panels you've passed use a plain 2D offset instead of `translate3d`, so they no longer each keep a tall GPU texture alive.
 * **Background painted once**: in horizontal mode the glow and grid are painted on the screen-sized sticky view rather than across the roughly 17,700px scroll spacer, so scrolling no longer re-rasterises background tiles.
