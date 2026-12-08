@@ -74,6 +74,7 @@ my-site-main/
 ├── index.html                   # Complete single-page application (HTML, CSS, JS)
 ├── Abraham-Worku-CV.pdf         # Official Curriculum Vitae / Resume PDF
 ├── README.md                    # This complete documentation file
+├── images/                      # Hero portrait (480w/800w WebP + 800w JPEG fallback)
 └── certificates/                # Local verified credential documents & previews
     ├── Coursera-Johns-Hopkins-Web-Development-Specialization.pdf
     ├── Coursera-Johns-Hopkins-Web-Development-Specialization-preview-1.png
@@ -155,7 +156,26 @@ Enhances search engine indexing and knowledge-graph understanding of developer s
   * Direct Upwork hire CTA with custom Upwork green button styling.
   * Mobile animated hamburger toggle with accessibility attributes (`aria-expanded`, `aria-controls`).
 
-### ⚡ Performance Pass (latest update)
+### ↔️ Whole-Page Horizontal Scroll (latest update)
+* **Desktop (at least 900px wide and 500px tall)**: the site becomes a row of full-screen panels: hero (with the tech marquee), About, Services, Stack, Why Me, Experience, Projects, Badges, CV, and the CTA with the footer. Scrolling down slides the page sideways.
+* **Native scrolling**: the page keeps its real vertical scroll position and maps it onto the horizontal track. Mouse wheel, trackpad, Space/Page Down, the progress bar and scroll restoration therefore all keep working, and nothing intercepts the visitor's scroll. A panel taller than the screen scrolls its own content first, then the page slides on.
+* **Extras**: trackpad side-swipes and Shift+wheel also move between panels, and ← / → jump one panel. Nav links, the command palette, the shell's `goto` command and back-to-top all go to the right panel. Pressing Tab into another panel brings it into view.
+* **Where it doesn't apply**: phones, tablets in portrait, short windows and reduced motion keep the normal vertical page. Resizing switches between the two layouts and keeps the visitor on the same section.
+* The panels use `overflow: clip` rather than `hidden`, so the browser can't scroll them out of step with the transforms.
+
+### ↔️ Projects Strip
+* **Desktop, when whole-page mode is off** (kept as a fallback): the Featured Projects section pins and vertical scrolling slides the cards sideways, with a gradient progress bar, an `01 / 05` counter and a parallax "PROJECTS" word. When the window is short, the cards switch to more compact sizes so their buttons always stay visible.
+* **Whole-page horizontal mode**: the projects show as a normal grid inside their panel, because the page is already moving sideways.
+* **Phones and tablets**: the cards are a native swipe row with snap points and a progress bar.
+* A **"More on GitHub"** end card links to the full repository list.
+
+### 🖼️ 3D Parallax Portrait
+* **Two-column hero from 1100px wide**: the text sits on the left and the portrait card on the right, with the WebGL orb centered behind the card. Narrower screens stack the card under the buttons.
+* **Layered depth**: a dotted gradient plate, the photo, HUD corner brackets, the name tag and three chips sit at different `translateZ` depths inside a `preserve-3d` card. The photo also slides inside its frame, and a glare follows the pointer.
+* **Motion**: on a mouse or trackpad, the card tilts toward the pointer anywhere in the hero. The animation loop stops itself once the card settles. Touch screens get a slow automatic sway instead. Everywhere, the card drifts slower than the page on scroll and floats gently. With reduced motion turned on, the card stays still.
+* **Image**: about 11 KB (480w WebP) or 24 KB (800w WebP), picked with `srcset`. There is a JPEG fallback and fixed `width`/`height` so nothing jumps while it loads.
+
+### ⚡ Performance Pass
 * **Removed the full-screen 2D particle canvas** (it ran an O(n²) draw loop for the life of the page; the WebGL star field replaces it).
 * **WebGL hero is lighter:** capped at 30 fps, pixel ratio ≤ 1.5 (1 on mobile), no MSAA, ~70% fewer triangles and ~45% fewer stars. Three.js is loaded only when the browser is idle, skipped on low-end devices / Data Saver, paused off-screen or in background tabs, and its GPU memory is released on page unload.
 * **Off-screen pausing:** every section's CSS animations and the typewriter pause when not visible (`.anim-paused`, toggled by an IntersectionObserver).

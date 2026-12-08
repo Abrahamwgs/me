@@ -94,7 +94,7 @@
       -moz-osx-font-smoothing: grayscale;
     }
 
-    button, a, input, [role="button"], .filter-btn, .ide-tab, .nav-cmd-btn, .nav-toggle {
+    button, a, input, [role="button"], .filter-btn, .ide-tab, .nav-toggle {
       touch-action: manipulation;
     }
 
@@ -296,34 +296,6 @@
       gap: 8px;
       flex-shrink: 0;
       white-space: nowrap;
-    }
-
-    .nav-cmd-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 5px 10px;
-      border-radius: var(--radius-pill);
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      cursor: pointer;
-      font-size: 0.76rem;
-      font-family: var(--font-mono);
-      transition: all 0.2s ease;
-    }
-    .nav-cmd-btn:hover {
-      background: rgba(56, 189, 248, 0.1);
-      color: var(--primary);
-      border-color: var(--primary-border);
-    }
-    .cmd-shortcut {
-      font-size: 0.65rem;
-      background: rgba(255, 255, 255, 0.08);
-      padding: 1px 5px;
-      border-radius: 4px;
-      color: var(--text-soft);
-      border: 1px solid rgba(255, 255, 255, 0.1);
     }
 
     .nav-upwork-btn {
@@ -1876,7 +1848,6 @@
       .nav-links a { padding: 6px 9px; }
     }
     @media (max-width: 1240px) {
-      .nav-cmd-btn { display: none; }      /* ⌘K / Ctrl+K still works from the keyboard */
       .nav-links a i { display: none; }
       .nav-links a { padding: 6px 8px; font-size: 0.78rem; }
     }
@@ -2073,7 +2044,7 @@
     }
 
     @media (hover: none) {
-      .btn:active, .filter-btn:active, .ide-tab:active, .nav-cmd-btn:active, .cmd-item:active, .nav-upwork-btn:active {
+      .btn:active, .filter-btn:active, .ide-tab:active, .cmd-item:active, .nav-upwork-btn:active {
         transform: scale(0.97);
         transition: transform 0.08s ease;
       }
@@ -2818,6 +2789,254 @@
       .section-title::after { transform: scaleX(1); transition: none; }
       .cursor-glow { display: none; }
     }
+
+    /* =========================================================
+       🖼️ HERO PORTRAIT — layered 3D parallax card
+       ========================================================= */
+    .hero-layout { width: 100%; max-width: 1240px; display: flex; flex-direction: column; align-items: center; gap: 3rem; }
+    .hero-copy { width: 100%; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+
+    .hero-portrait { width: min(74vw, 320px); position: relative; }
+    .portrait-stage { position: relative; transform: translate3d(0, var(--sy, 0px), 0); }
+    .portrait-float { perspective: 1100px; animation: portraitFloat 7s ease-in-out infinite alternate; }
+    @keyframes portraitFloat { from { transform: translateY(-6px); } to { transform: translateY(8px); } }
+
+    .portrait-card {
+      position: relative; aspect-ratio: 4 / 5; transform-style: preserve-3d;
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    }
+    /* Touch / no-JS: a slow automatic sway so the depth still reads */
+    .portrait-card:not(.is-interactive) { animation: portraitSway 10s ease-in-out infinite alternate; }
+    @keyframes portraitSway {
+      from { transform: rotateX(4deg) rotateY(-9deg); }
+      to   { transform: rotateX(-3deg) rotateY(9deg); }
+    }
+
+    /* Layer 1 (deepest): gradient plate with a dot grid */
+    .portrait-backplate {
+      position: absolute; inset: -4% -6% -4% -2%; border-radius: 30px;
+      transform: translateZ(-70px) translate(8%, 6%);
+      background:
+        radial-gradient(rgba(186, 230, 253, 0.35) 1px, transparent 1.6px) 0 0 / 16px 16px,
+        linear-gradient(135deg, rgba(56, 189, 248, 0.45), rgba(129, 140, 248, 0.32) 50%, rgba(52, 211, 153, 0.38));
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      box-shadow: 0 0 90px rgba(56, 189, 248, 0.28);
+    }
+
+    /* Layer 2: the photo — it also slides inside its frame for a "window" parallax */
+    .portrait-photo {
+      position: absolute; inset: 0; border-radius: 24px; overflow: hidden; background: #0b0f19;
+      transform: translateZ(0);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      box-shadow: 0 40px 70px -24px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(56, 189, 248, 0.12);
+    }
+    .portrait-photo picture { display: contents; }
+    .portrait-photo img {
+      width: 100%; height: 100%; display: block; object-fit: cover; object-position: 50% 18%;
+      transform: scale(1.14) translate3d(calc(var(--px, 0) * -11px), calc(var(--py, 0) * -11px), 0);
+    }
+    .portrait-photo::after {
+      content: ''; position: absolute; inset: 0; pointer-events: none;
+      background:
+        linear-gradient(to top, rgba(3, 7, 18, 0.88) 0%, rgba(3, 7, 18, 0) 38%),
+        radial-gradient(120% 60% at 50% -10%, rgba(56, 189, 248, 0.22), transparent 60%);
+    }
+    .portrait-glare {
+      position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: soft-light;
+      background: radial-gradient(circle at var(--gx, 30%) var(--gy, 20%), rgba(255, 255, 255, 0.55), transparent 50%);
+    }
+
+    /* Layer 3: HUD corner brackets floating just in front */
+    .portrait-frame { position: absolute; inset: -14px; transform: translateZ(40px); pointer-events: none; }
+    .pf-corner { position: absolute; width: 26px; height: 26px; border: 2px solid rgba(56, 189, 248, 0.85); filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.6)); }
+    .pf-corner.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 10px; }
+    .pf-corner.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 10px; }
+    .pf-corner.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 10px; }
+    .pf-corner.br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 10px; }
+
+    /* Layer 4: name tag + chips closest to the viewer */
+    .portrait-tag {
+      position: absolute; left: 18px; right: 18px; bottom: 18px; transform: translateZ(60px);
+      display: flex; flex-direction: column; gap: 2px; text-align: left;
+      padding: 10px 14px; border-radius: 14px;
+      background: rgba(3, 7, 18, 0.72); border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .pt-file { font: 500 0.7rem var(--font-mono); color: var(--primary); letter-spacing: 0.04em; }
+    .pt-role { font-weight: 700; font-size: 0.95rem; color: #f8fafc; letter-spacing: -0.01em; }
+
+    .portrait-chip {
+      position: absolute; transform: translateZ(95px); white-space: nowrap;
+      display: inline-flex; align-items: center; gap: 7px;
+      padding: 7px 13px; border-radius: 999px;
+      font: 600 0.74rem var(--font-mono); color: #e2e8f0;
+      background: rgba(11, 15, 25, 0.9); border: 1px solid rgba(148, 163, 184, 0.3);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55);
+    }
+    .portrait-chip .status-dot { width: 7px; height: 7px; }
+    .chip-a { top: 9%; right: -13%; }
+    .chip-a i { color: #61dafb; }
+    .chip-b { top: 42%; left: -15%; transform: translateZ(75px); }
+    .chip-b i { color: #fbbf24; }
+    .chip-c { top: 64%; right: -10%; transform: translateZ(110px); }
+
+    .portrait-floor {
+      width: 78%; height: 30px; margin: 34px auto 0;
+      background: radial-gradient(ellipse at center, rgba(56, 189, 248, 0.3), rgba(56, 189, 248, 0) 70%);
+      animation: portraitFloor 7s ease-in-out infinite alternate;
+    }
+    @keyframes portraitFloor { from { transform: scale(0.86); opacity: 0.6; } to { transform: scale(1.04); opacity: 1; } }
+
+    /* Wide screens: two columns, copy on the left, portrait on the right */
+    @media (min-width: 1100px) {
+      .hero-layout { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: clamp(56px, 5.5vw, 96px); }
+      .hero-copy { align-items: flex-start; text-align: left; }
+      .hero-copy .hero-badge-wrap, .hero-copy .btn-group, .hero-copy .hero-socials, .hero-copy .hero-role { justify-content: flex-start; }
+      .hero-name { font-size: clamp(4rem, 6.4vw, 6.25rem); }
+      .hero-copy .hero-lead { max-width: 36rem; margin-left: 0; margin-right: 0; }
+      .hero-portrait { width: clamp(300px, 26vw, 380px); margin-right: 28px; }
+      .hero-metrics { max-width: 1240px; grid-template-columns: repeat(4, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .hero-layout { gap: 2.5rem; }
+      .chip-a { right: -5%; }
+      .chip-b { left: -6%; }
+      .chip-c { right: -4%; }
+      .portrait-chip { font-size: 0.68rem; padding: 6px 11px; }
+    }
+
+    /* =========================================================
+       ↔️ PROJECTS — horizontal scroll
+       ========================================================= */
+    .hscroll-track { position: relative; }
+    .project-more-card {
+      text-decoration: none; color: inherit;
+      background: linear-gradient(145deg, rgba(56, 189, 248, 0.12), rgba(129, 140, 248, 0.08) 50%, rgba(20, 168, 0, 0.1));
+      border-color: var(--primary-border);
+    }
+    .project-more-card:hover .service-cta-link i { transform: translateX(5px); }
+
+    .hscroll-bg-word, .hscroll-progress { display: none; }
+    .hscroll-progress { align-items: center; gap: 16px; margin-top: 0.5rem; font: 500 0.78rem var(--font-mono); color: var(--muted); }
+    .hp-count b { color: var(--primary); font-weight: 700; }
+    .hp-bar { flex: 1; height: 3px; border-radius: 3px; background: rgba(148, 163, 184, 0.18); overflow: hidden; }
+    .hp-fill { display: block; height: 100%; background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399); transform-origin: 0 50%; transform: scaleX(0); }
+    .hp-hint { display: inline-flex; align-items: center; gap: 6px; letter-spacing: 0.06em; text-transform: uppercase; }
+    .hp-hint i { color: var(--primary); animation: hpNudge 1.6s ease-in-out infinite; }
+    @keyframes hpNudge { 50% { transform: translateX(4px); } }
+    .hp-hint-touch { display: none; }
+
+    /* Desktop: pinned. JS adds .hscroll-on and sets the wrapper height to 100vh + track overflow */
+    .hscroll-section.hscroll-on { max-width: none; padding: 0; scroll-margin-top: 0; }
+    .hscroll-section.hscroll-on.reveal { transform: none; } /* fade only: a moving ancestor would skew the scroll maths */
+    .hscroll-on .hscroll { position: relative; }
+    .hscroll-on .hscroll-sticky {
+      position: sticky; top: 0; height: 100vh; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: calc(var(--header-h) + 8px) 0 14px; box-sizing: border-box;
+    }
+    /* Never let the flex column squash the card strip: its overflow:hidden would crop the card buttons */
+    .hscroll-on .hscroll-sticky > * { flex-shrink: 0; }
+    .hscroll-on .section-kicker-bar { margin-bottom: 1rem; }
+    .hscroll-on .section-title { margin-bottom: 0.6rem; }
+    .hscroll-on .project-card { padding: 1.6rem 1.75rem; }
+    @media (max-height: 820px) {
+      .hscroll-on .section-lead { display: none; }
+      .hscroll-on .section-title { margin-bottom: 1.1rem; }
+    }
+    /* Short windows: compact heading and cards so the pinned view still fits */
+    @media (max-height: 800px) {
+      .hscroll-on .section-kicker-bar { display: none; }
+      .hscroll-on .section-title { font-size: 1.6rem; margin-bottom: 0.8rem; }
+      .hscroll-on .project-card { padding: 1.2rem 1.4rem; }
+      .hscroll-on .project-top-meta { margin-bottom: 0.6rem; }
+      .hscroll-on .project-title { margin-bottom: 0.4rem; }
+      .hscroll-on .project-desc { font-size: 0.9rem; line-height: 1.55; margin-bottom: 0.8rem; }
+      .hscroll-on .project-tags { margin-bottom: 1rem; }
+      .hscroll-on .hscroll-viewport { padding: 8px 0 14px; }
+    }
+    /* Very short windows (e.g. 1280×560): extra-compact — 3-line descriptions, one row of tags */
+    @media (max-height: 640px) {
+      .hscroll-on .section-title { font-size: 1.4rem; margin-bottom: 0.6rem; }
+      .hscroll-on .section-title::after { margin-top: 0.5rem; height: 3px; }
+      .hscroll-on .project-card { padding: 1rem 1.25rem; }
+      .hscroll-on .project-top-meta { margin-bottom: 0.4rem; }
+      .hscroll-on .project-title { font-size: 1.15rem; margin-bottom: 0.3rem; }
+      .hscroll-on .project-desc {
+        font-size: 0.86rem; margin-bottom: 0.6rem;
+        display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+      }
+      .hscroll-on .project-tags { flex-wrap: nowrap; overflow: hidden; margin-bottom: 0.75rem; }
+      .hscroll-on .p-tag { white-space: nowrap; }
+      .hscroll-on .project-actions .btn { padding: 0.55rem 1rem; font-size: 0.82rem; }
+      .hscroll-on .hscroll-viewport { padding: 6px 0 10px; }
+      .hscroll-on .hscroll-progress { margin-top: 0.25rem; }
+    }
+    /* Even shorter (e.g. 1024×560, 1280×520): drop the label/underline and clamp descriptions to 2 lines */
+    @media (max-height: 580px) {
+      .hscroll-on .section-title span, .hscroll-on .section-title::after { display: none; }
+      .hscroll-on .project-desc { -webkit-line-clamp: 2; line-clamp: 2; }
+    }
+    .hscroll-on .hscroll-head, .hscroll-on .hscroll-progress {
+      position: relative; z-index: 1; width: 100%; max-width: 1100px; margin-left: auto; margin-right: auto;
+      padding: 0 clamp(20px, 5vw, 48px); box-sizing: border-box;
+    }
+    .hscroll-on .section-lead { margin-bottom: 1.1rem; }
+    .hscroll-on .hscroll-viewport { position: relative; z-index: 1; overflow: hidden; padding: 10px 0 20px; }
+    .hscroll-on .projects-grid.hscroll-track {
+      display: flex; gap: 24px; width: max-content; will-change: transform;
+      padding: 0 max(clamp(20px, 5vw, 48px), calc((100vw - 1100px) / 2 + clamp(20px, 5vw, 48px)));
+    }
+    .hscroll-on .hscroll-track > * { flex: 0 0 clamp(380px, 34vw, 480px); }
+    .hscroll-on .hscroll-progress { display: flex; }
+    .hscroll-on .hscroll-bg-word {
+      display: block; position: absolute; left: 4vw; bottom: 3vh; z-index: 0; pointer-events: none; user-select: none;
+      font-size: clamp(8rem, 19vw, 17rem); font-weight: 800; letter-spacing: -0.05em; line-height: 1; white-space: nowrap;
+      color: transparent; -webkit-text-stroke: 1px rgba(56, 189, 248, 0.11);
+    }
+
+    /* Phones / tablets: native swipe row with snap points */
+    @media (max-width: 899px) {
+      .hscroll-viewport {
+        overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none;
+        margin: 0 calc(-1 * clamp(20px, 5vw, 48px)); padding: 8px clamp(20px, 5vw, 48px) 18px;
+        scroll-padding-inline: clamp(20px, 5vw, 48px);
+      }
+      .hscroll-viewport::-webkit-scrollbar { display: none; }
+      .projects-grid.hscroll-track { display: flex; gap: 16px; width: max-content; } /* max-content so the end padding is scrollable */
+      .hscroll-track > * { flex: 0 0 min(84vw, 360px); scroll-snap-align: start; }
+      .hscroll-progress { display: flex; }
+      .hp-hint-desktop { display: none; }
+      .hp-hint-touch { display: inline; }
+    }
+
+    /* =========================================================
+       ↔️ WHOLE-PAGE HORIZONTAL MODE (JS adds .h-mode to <html> on desktop)
+       .hpage (tall spacer) > .hpage-sticky (pinned screen) > main (sideways track) > .hpanel > .hpanel-inner
+       overflow: clip (not hidden) so the browser can never scroll these boxes behind our transforms
+       ========================================================= */
+    /* The vertical scrollbar would contradict the sideways motion; the top progress bar shows position instead */
+    html.h-mode { scrollbar-width: none; }
+    html.h-mode::-webkit-scrollbar { display: none; }
+    .h-mode .hpage { position: relative; }
+    .h-mode .hpage-sticky { position: sticky; top: 0; height: var(--hp-h, 100vh); overflow: clip; }
+    .h-mode main { display: flex; align-items: flex-start; width: max-content; will-change: transform; }
+    .h-mode .hpanel {
+      position: relative; flex: 0 0 var(--hp-w, 100vw); width: var(--hp-w, 100vw); height: var(--hp-h, 100vh);
+      overflow: clip;
+    }
+    .h-mode .hpanel + .hpanel { box-shadow: inset 1px 0 0 rgba(56, 189, 248, 0.08); }
+    .h-mode .hpanel-inner { min-height: var(--hp-h, 100vh); display: flex; flex-direction: column; justify-content: center; }
+    .h-mode .hpanel-inner > * { flex-shrink: 0; }
+    .h-mode .hpanel-inner > .section { width: 100%; }
+    /* Last panel: CTA in the middle, footer at the bottom */
+    .h-mode .hpanel-inner > footer, .h-mode .hpanel:last-child .hpanel-inner > :first-child { margin-top: auto; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .hp-hint i { animation: none; }
+      .portrait-float, .portrait-floor, .portrait-card:not(.is-interactive) { animation: none; }
+      .portrait-stage { transform: none; }
+    }
   </style>
 
   <!-- Schema.org Structured Data -->
@@ -2885,10 +3104,6 @@
       <a href="#cv"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i> CV</a>
     </nav>
     <div class="nav-actions">
-      <button class="nav-cmd-btn" id="open-cmd-btn" aria-label="Open Command Palette" title="Command Palette (⌘K / Ctrl+K)">
-        <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-        <span class="cmd-shortcut">⌘K</span>
-      </button>
       <a href="https://www.upwork.com/freelancers/~01ae0d1ace8d1442d3" target="_blank" rel="noopener noreferrer" class="nav-upwork-btn">
         <i class="fa-brands fa-upwork" aria-hidden="true"></i> <span>Hire on Upwork</span>
       </a>
@@ -2911,6 +3126,8 @@
     </div>
     <canvas id="hero-3d" class="hero-3d" aria-hidden="true"></canvas>
 
+    <div class="hero-layout">
+    <div class="hero-copy">
     <div class="hero-badge-wrap hero-enter" style="--d:0">
       <div class="hero-status-pill">
         <span class="status-dot"></span>
@@ -2955,6 +3172,38 @@
       <a href="https://www.credly.com/users/abraham-worku.1b641880" target="_blank" rel="noopener noreferrer" aria-label="Credly badges" title="Credly Badges"><i class="fa-solid fa-certificate" aria-hidden="true"></i></a>
       <a href="mailto:workuabraham68@gmail.com" aria-label="Email" title="workuabraham68@gmail.com"><i class="fa-solid fa-envelope" aria-hidden="true"></i></a>
     </div>
+    </div><!-- /.hero-copy -->
+
+    <!-- 3D parallax portrait: layers sit at different depths and shift with the pointer / scroll -->
+    <div class="hero-portrait hero-enter" style="--d:3">
+      <div class="portrait-stage" id="portrait-stage">
+        <div class="portrait-float">
+        <div class="portrait-card" id="portrait-card">
+          <div class="portrait-backplate" aria-hidden="true"></div>
+          <div class="portrait-photo">
+            <picture>
+              <source type="image/webp" srcset="images/abraham-worku-480.webp 480w, images/abraham-worku-800.webp 800w" sizes="(min-width: 1100px) 400px, 320px">
+              <img src="images/abraham-worku-800.jpg" width="800" height="1202" alt="Portrait of Abraham Worku in a black suit and glasses" decoding="async" fetchpriority="high">
+            </picture>
+            <span class="portrait-glare" aria-hidden="true"></span>
+          </div>
+          <div class="portrait-frame" aria-hidden="true">
+            <span class="pf-corner tl"></span><span class="pf-corner tr"></span>
+            <span class="pf-corner bl"></span><span class="pf-corner br"></span>
+          </div>
+          <div class="portrait-tag" aria-hidden="true">
+            <span class="pt-file">// abraham.worku</span>
+            <span class="pt-role">Front-End Web Developer</span>
+          </div>
+          <div class="portrait-chip chip-a" aria-hidden="true"><i class="fa-brands fa-react"></i> React</div>
+          <div class="portrait-chip chip-b" aria-hidden="true"><i class="fa-solid fa-certificate"></i> 52+ Certs</div>
+          <div class="portrait-chip chip-c" aria-hidden="true"><span class="status-dot"></span> Available</div>
+        </div>
+        </div>
+        <div class="portrait-floor" aria-hidden="true"></div>
+      </div>
+    </div>
+    </div><!-- /.hero-layout -->
 
     <!-- Modern Key Metrics Row with High-Tech Indicators -->
     <div class="hero-metrics hero-enter" style="--d:6">
@@ -3518,7 +3767,13 @@
   </section>
 
   <!-- Featured Projects -->
-  <section class="section reveal" id="projects" aria-labelledby="projects-heading">
+  <section class="section reveal hscroll-section" id="projects" aria-labelledby="projects-heading">
+    <!-- Horizontal scroll: on desktop the view pins and vertical scrolling slides the cards sideways;
+         on phones/tablets it's a native swipe row. -->
+    <div class="hscroll" id="projects-hscroll">
+    <div class="hscroll-sticky">
+    <span class="hscroll-bg-word" aria-hidden="true">PROJECTS</span>
+    <div class="hscroll-head">
     <div class="section-kicker-bar">
       <span class="kicker-tag">// 06. PRODUCTION_BUILDS &amp; REPOSITORIES</span>
       <span class="kicker-spec">[STATUS: REPOSITORIES_LIVE // GITHUB_VERIFIED]</span>
@@ -3530,8 +3785,10 @@
     <p class="section-lead">
       Real-world applications and functional systems built to solve practical challenges.
     </p>
+    </div>
 
-    <div class="projects-grid">
+    <div class="hscroll-viewport">
+    <div class="projects-grid hscroll-track" id="projects-track">
       <!-- Project 1: Habiye Academy -->
       <div class="project-card featured">
         <div>
@@ -3630,7 +3887,31 @@
           </a>
         </div>
       </div>
+
+      <!-- End card: more work on GitHub -->
+      <a href="https://github.com/abrahamwgs" target="_blank" rel="noopener noreferrer" class="project-card project-more-card">
+        <div>
+          <div class="project-top-meta">
+            <span class="project-kicker">Open Source</span>
+            <span class="project-status-tag"><i class="fa-brands fa-github" aria-hidden="true"></i> GitHub</span>
+          </div>
+          <h3 class="project-title">More on GitHub</h3>
+          <p class="project-desc">
+            Explore the rest of my repositories, experiments, and work in progress.
+          </p>
+        </div>
+        <span class="service-cta-link">Browse repositories <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span>
+      </a>
     </div>
+    </div><!-- /.hscroll-viewport -->
+
+    <div class="hscroll-progress" aria-hidden="true">
+      <span class="hp-count"><b id="hp-current">01</b> / <span id="hp-total">05</span></span>
+      <span class="hp-bar"><span class="hp-fill" id="hp-fill"></span></span>
+      <span class="hp-hint"><span class="hp-hint-desktop">Scroll</span><span class="hp-hint-touch">Swipe</span> <i class="fa-solid fa-arrow-right"></i></span>
+    </div>
+    </div><!-- /.hscroll-sticky -->
+    </div><!-- /.hscroll -->
   </section>
 
   <!-- Verified Credentials & Badges (Interactive Filter) -->
@@ -4721,6 +5002,56 @@
     }, { passive: true });
   })();
 
+  // ---- Hero portrait: 3D parallax (pointer tilt + scroll depth) ----
+  (function initPortraitParallax() {
+    const stage = document.getElementById('portrait-stage');
+    const card = document.getElementById('portrait-card');
+    if (!stage || !card || prefersReducedMotion) return;
+
+    // Scroll: the portrait drifts slower than the page, so it reads as sitting further back
+    let scrollQueued = false;
+    function applyScroll() {
+      scrollQueued = false;
+      const y = document.documentElement.classList.contains('h-mode') ? 0 : window.scrollY;
+      if (y > window.innerHeight * 1.2) return;
+      stage.style.setProperty('--sy', `${(y * 0.14).toFixed(1)}px`);
+    }
+    window.addEventListener('scroll', () => {
+      if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(applyScroll); }
+    }, { passive: true });
+
+    if (!hasFinePointer) return; // touch devices keep the CSS sway animation
+
+    card.classList.add('is-interactive');
+    // cur eases toward target; the loop stops itself once it settles
+    const cur = { x: 0, y: 0 }, target = { x: 0, y: 0 };
+    let running = false;
+    function loop() {
+      cur.x += (target.x - cur.x) * 0.09;
+      cur.y += (target.y - cur.y) * 0.09;
+      card.style.setProperty('--ry', `${(cur.x * 16).toFixed(2)}deg`);
+      card.style.setProperty('--rx', `${(-cur.y * 12).toFixed(2)}deg`);
+      card.style.setProperty('--px', cur.x.toFixed(3));
+      card.style.setProperty('--py', cur.y.toFixed(3));
+      card.style.setProperty('--gx', `${(50 + cur.x * 45).toFixed(1)}%`);
+      card.style.setProperty('--gy', `${(35 + cur.y * 40).toFixed(1)}%`);
+      if (Math.abs(target.x - cur.x) > 0.002 || Math.abs(target.y - cur.y) > 0.002) requestAnimationFrame(loop);
+      else running = false;
+    }
+    function kick() { if (!running) { running = true; requestAnimationFrame(loop); } }
+
+    const clamp = (v) => Math.max(-1, Math.min(1, v));
+    window.addEventListener('mousemove', (e) => {
+      if (window.scrollY > window.innerHeight) return;
+      const r = card.getBoundingClientRect();
+      // Normalised distance from the card centre: the whole hero steers the card, not just hovering it
+      target.x = clamp((e.clientX - (r.left + r.width / 2)) / (window.innerWidth * 0.45));
+      target.y = clamp((e.clientY - (r.top + r.height / 2)) / (window.innerHeight * 0.5));
+      kick();
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => { target.x = 0; target.y = 0; kick(); });
+  })();
+
   // ---- Custom cursor (dot + lagging ring) ----
   (function initCursor() {
     const dot = document.getElementById('cursor-dot');
@@ -4953,7 +5284,9 @@
         if (!sections.includes(id)) { line(c('usage: goto <' + sections.join('|') + '>', 't-yellow')); return; }
         line(c('→ scrolling to #' + id, 't-green'));
         const target = document.getElementById(id);
-        if (target) target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        if (target && !(window.hpageScrollTo && window.hpageScrollTo(target))) {
+          target.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
+        }
       }
     };
     commands.cd = commands.goto;
@@ -5014,6 +5347,96 @@
     document.addEventListener('visibilitychange', () => regions.forEach(apply));
   })();
 
+  // Projects horizontal scroll: pinned + scroll-driven on desktop, native swipe row on touch
+  (function initProjectsHScroll() {
+    const section = document.getElementById('projects');
+    const wrap = document.getElementById('projects-hscroll');
+    const track = document.getElementById('projects-track');
+    if (!section || !wrap || !track) return;
+    const sticky = wrap.querySelector('.hscroll-sticky');
+    const viewport = wrap.querySelector('.hscroll-viewport');
+    const bgWord = wrap.querySelector('.hscroll-bg-word');
+    const fill = document.getElementById('hp-fill');
+    const current = document.getElementById('hp-current');
+    const cards = Array.from(track.children);
+    const pad = (n) => String(n).padStart(2, '0');
+    document.getElementById('hp-total').textContent = pad(cards.length);
+
+    const desktop = window.matchMedia('(min-width: 900px)');
+    let pinned = false, distance = 0, queued = false;
+
+    function setProgress(p) {
+      fill.style.transform = `scaleX(${p.toFixed(4)})`;
+      current.textContent = pad(Math.min(cards.length, Math.round(p * (cards.length - 1)) + 1));
+    }
+    function update() {
+      queued = false;
+      if (pinned) {
+        const p = Math.min(Math.max(-wrap.getBoundingClientRect().top / distance, 0), 1);
+        track.style.transform = `translate3d(${(-p * distance).toFixed(1)}px, 0, 0)`;
+        if (bgWord) bgWord.style.transform = `translate3d(${(-p * distance * 0.35).toFixed(1)}px, 0, 0)`;
+        setProgress(p);
+      } else {
+        const max = viewport.scrollWidth - viewport.clientWidth;
+        setProgress(max > 0 ? viewport.scrollLeft / max : 0);
+      }
+    }
+    const queue = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+
+    function layout() {
+      section.classList.remove('hscroll-on');
+      wrap.style.height = '';
+      track.style.transform = '';
+      if (bgWord) bgWord.style.transform = '';
+      pinned = false;
+      // Reduced motion keeps the normal grid on desktop; so does whole-page horizontal mode (it's already sideways)
+      if (desktop.matches && !prefersReducedMotion && !document.documentElement.classList.contains('h-mode')) {
+        section.classList.add('hscroll-on');
+        distance = Math.max(0, track.scrollWidth - viewport.clientWidth);
+        // Short windows fall back to the grid: header + cards + progress must fit inside the pinned view
+        const cs = getComputedStyle(sticky);
+        const room = sticky.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+        const progress = wrap.querySelector('.hscroll-progress');
+        const needed = wrap.querySelector('.hscroll-head').offsetHeight + viewport.offsetHeight
+          + progress.offsetHeight + parseFloat(getComputedStyle(progress).marginTop);
+        const fits = needed <= room + 1;
+        if (distance > 40 && fits) {
+          pinned = true;
+          wrap.style.height = `${sticky.offsetHeight + distance}px`;
+        } else {
+          section.classList.remove('hscroll-on');
+        }
+      }
+      update();
+    }
+
+    window.addEventListener('scroll', () => { if (pinned) queue(); }, { passive: true });
+    viewport.addEventListener('scroll', () => {
+      if (pinned) viewport.scrollLeft = 0; // focus can nudge an overflow:hidden box; the transform owns the position
+      else queue();
+    }, { passive: true });
+
+    // Keyboard users: tabbing into an off-screen card scrolls the page to bring it into view
+    track.addEventListener('focusin', (e) => {
+      if (!pinned) return;
+      const card = cards.find(c => c.contains(e.target));
+      if (!card) return;
+      // Wait a frame so this runs after the browser's own focus scroll-into-view
+      requestAnimationFrame(() => {
+        viewport.scrollLeft = 0;
+        const x = Math.min(Math.max(card.offsetLeft - (viewport.clientWidth - card.offsetWidth) / 2, 0), distance);
+        window.scrollTo({ top: wrap.getBoundingClientRect().top + window.scrollY + x, behavior: 'instant' });
+        update();
+      });
+    });
+
+    let resizeTimer;
+    window.addEventListener('resize', () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(layout, 150); }, { passive: true });
+    layout();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+    document.addEventListener('hmodechange', layout);
+  })();
+
   // CV PDF preview: only spin up the browser's PDF viewer when asked
   (function initCvPreview() {
     const btn = document.getElementById('cv-load-btn');
@@ -5024,6 +5447,212 @@
       frame.title = 'Abraham Worku CV PDF Preview';
       btn.replaceWith(frame);
     }, { once: true });
+  })();
+
+  // ==========================================================
+  // ↔️ Whole-page horizontal scroll (desktop)
+  // The page keeps its native vertical scroll (wheel, trackpad, keyboard, scrollbar all work) and that
+  // scroll position drives a horizontal journey through full-screen panels. A panel taller than the
+  // screen first scrolls its own content up, then the page slides on to the next panel.
+  // ==========================================================
+  (function initHorizontalPage() {
+    const root = document.documentElement;
+    const main = document.querySelector('main');
+    const footer = document.querySelector('body > footer');
+    if (!main || prefersReducedMotion) return;
+
+    const mq = window.matchMedia('(min-width: 900px) and (min-height: 500px)');
+    let on = false, page = null, panels = [], extras = [], starts = [];
+    let total = 0, vw = 0, vh = 0, ro = null, lastX = null;
+    const clamp = (v, lo, hi) => Math.min(Math.max(v, lo), hi);
+
+    function build() {
+      page = document.createElement('div');
+      page.className = 'hpage';
+      const sticky = document.createElement('div');
+      sticky.className = 'hpage-sticky';
+      main.parentNode.insertBefore(page, main);
+      page.appendChild(sticky);
+      sticky.appendChild(main);
+      panels = [];
+      Array.from(main.children).forEach(el => {
+        // The marquee rides along under the hero instead of getting a panel of its own
+        if (el.classList.contains('tech-marquee') && panels.length) { panels[panels.length - 1].inner.appendChild(el); return; }
+        const panel = document.createElement('div');
+        panel.className = 'hpanel';
+        const inner = document.createElement('div');
+        inner.className = 'hpanel-inner';
+        main.insertBefore(panel, el);
+        inner.appendChild(el);
+        panel.appendChild(inner);
+        panels.push({ panel, inner, y: -1 });
+      });
+      if (footer && panels.length) panels[panels.length - 1].inner.appendChild(footer);
+    }
+
+    function unbuild() {
+      panels.forEach(({ panel, inner }) => {
+        while (inner.firstChild) main.insertBefore(inner.firstChild, panel);
+        panel.remove();
+      });
+      page.parentNode.insertBefore(main, page);
+      page.remove();
+      if (footer) main.after(footer);
+      main.style.transform = '';
+      panels = []; page = null; lastX = null;
+    }
+
+    function measure() {
+      vw = root.clientWidth;
+      vh = window.innerHeight;
+      root.style.setProperty('--hp-w', `${vw}px`);
+      root.style.setProperty('--hp-h', `${vh}px`);
+      extras = panels.map(p => Math.max(0, Math.ceil(p.inner.offsetHeight) - vh));
+      starts = [];
+      let acc = 0;
+      panels.forEach((p, i) => { starts.push(acc); acc += extras[i] + (i < panels.length - 1 ? vw : 0); });
+      total = acc;
+      page.style.height = `${total + vh}px`;
+    }
+
+    function render() {
+      if (!on) return;
+      const y = clamp(window.scrollY, 0, total);
+      let x = (panels.length - 1) * vw;
+      for (let i = 0; i < panels.length; i++) {
+        const s = starts[i], e = s + extras[i];
+        const iy = Math.round(clamp(y - s, 0, extras[i]));
+        if (iy !== panels[i].y) { panels[i].y = iy; panels[i].inner.style.transform = iy ? `translate3d(0, ${-iy}px, 0)` : ''; }
+        if (x === (panels.length - 1) * vw && i < panels.length - 1 && y < starts[i + 1]) {
+          x = i * vw + Math.max(0, y - e); // still in panel i, or sliding from panel i to i + 1
+        }
+      }
+      x = Math.round(x);
+      if (x !== lastX) { lastX = x; main.style.transform = `translate3d(${-x}px, 0, 0)`; }
+    }
+
+    function panelIndexAt(y) {
+      let idx = 0;
+      starts.forEach((s, i) => { if (y >= s - vw / 2) idx = i; });
+      return idx;
+    }
+
+    // Scroll position that brings `el` into view (panel in place, element near the top / centred)
+    function targetY(el, centre) {
+      const idx = panels.findIndex(p => p.inner.contains(el));
+      if (idx < 0) return null;
+      const r = el.getBoundingClientRect();
+      const off = r.top - panels[idx].inner.getBoundingClientRect().top; // layout offset inside the panel
+      const want = centre ? off - (vh - r.height) / 2 : off - 90;
+      return starts[idx] + clamp(want, 0, extras[idx]);
+    }
+
+    function relayout() {
+      if (!on) return;
+      // Keep the reader on the same panel after sizes change. Only correct the scroll position when
+      // something *before* the current panel changed size, so a smooth scroll in progress isn't cut short.
+      const y = window.scrollY;
+      const idx = panelIndexAt(y);
+      const oldStart = starts[idx];
+      const within = y - oldStart;
+      measure();
+      panels.forEach(p => { p.y = -1; });
+      lastX = null;
+      if (starts[idx] !== oldStart) window.scrollTo({ top: starts[idx] + clamp(within, 0, extras[idx] + vw), behavior: 'instant' });
+      render();
+    }
+    let relayoutQueued = false;
+    const queueRelayout = () => { if (!relayoutQueued) { relayoutQueued = true; requestAnimationFrame(() => { relayoutQueued = false; relayout(); }); } };
+
+    function enable() {
+      if (on) return;
+      build();
+      root.classList.add('h-mode');
+      on = true;
+      document.dispatchEvent(new CustomEvent('hmodechange')); // lets the projects strip drop its own pinning
+      measure();
+      render();
+      ro = 'ResizeObserver' in window ? new ResizeObserver(queueRelayout) : null;
+      if (ro) panels.forEach(p => ro.observe(p.inner));
+      const hashTarget = location.hash.length > 1 && document.getElementById(location.hash.slice(1));
+      if (hashTarget) requestAnimationFrame(() => { const t = targetY(hashTarget); if (t != null) window.scrollTo({ top: t, behavior: 'instant' }); });
+    }
+
+    function disable() {
+      if (!on) return;
+      // Land on the same section in the vertical layout
+      const current = panels[panelIndexAt(window.scrollY)];
+      const anchor = current && current.inner.firstElementChild;
+      on = false;
+      if (ro) ro.disconnect();
+      root.classList.remove('h-mode');
+      unbuild();
+      document.dispatchEvent(new CustomEvent('hmodechange'));
+      if (anchor) anchor.scrollIntoView({ behavior: 'instant', block: 'start' });
+    }
+
+    // Scroll events already arrive once per frame, so render right away (no extra frame of lag)
+    window.addEventListener('scroll', () => { if (on) render(); }, { passive: true });
+
+    let resizeTimer;
+    window.addEventListener('resize', () => {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(() => { mq.matches ? (on ? relayout() : enable()) : disable(); }, 150);
+    }, { passive: true });
+
+    // In-page links (nav, command palette, CTAs, back-to-top) scroll to the right panel
+    window.hpageScrollTo = (el) => {
+      if (!on) return false;
+      const t = el ? targetY(el) : 0;
+      if (t == null) return false;
+      window.scrollTo({ top: t, behavior: 'smooth' }); // nav/palette close themselves in their own (earlier) click handlers
+      return true;
+    };
+    document.addEventListener('click', (e) => {
+      if (!on || e.defaultPrevented || e.button !== 0) return;
+      const a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const id = decodeURIComponent(a.getAttribute('href').slice(1));
+      const el = id && id !== 'top' ? document.getElementById(id) : null;
+      if (id && id !== 'top' && !el) return;
+      if (window.hpageScrollTo(el)) {
+        e.preventDefault();
+        history.replaceState(null, '', id ? `#${id}` : location.pathname + location.search);
+      }
+    });
+
+    // Trackpad side-swipes and Shift+wheel move through the panels too
+    window.addEventListener('wheel', (e) => {
+      if (!on || e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+      for (let el = e.target; el && el !== document.body; el = el.parentElement) {
+        // leave sideways-scrollable widgets (code blocks, tab strips) alone
+        if (el.scrollWidth > el.clientWidth + 1 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) return;
+      }
+      e.preventDefault();
+      window.scrollBy(0, e.deltaX * (e.deltaMode === 1 ? 16 : 1));
+    }, { passive: false });
+
+    // ← / → jump between panels
+    document.addEventListener('keydown', (e) => {
+      if (!on || e.altKey || e.ctrlKey || e.metaKey || (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft')) return;
+      if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"], [role="tablist"], .cmd-palette, .cmd-modal')) return;
+      const idx = clamp(panelIndexAt(window.scrollY) + (e.key === 'ArrowRight' ? 1 : -1), 0, panels.length - 1);
+      e.preventDefault();
+      window.scrollTo({ top: starts[idx], behavior: 'smooth' });
+    });
+
+    // Keyboard focus moving into another panel brings that panel (and the element) into view
+    document.addEventListener('focusin', (e) => {
+      if (!on || !main.contains(e.target)) return;
+      requestAnimationFrame(() => {
+        const r = e.target.getBoundingClientRect();
+        if (r.left >= 0 && r.right <= vw && r.top >= 0 && r.bottom <= vh) return;
+        const t = targetY(e.target, true);
+        if (t != null) { window.scrollTo({ top: t, behavior: 'instant' }); render(); }
+      });
+    });
+
+    if (mq.matches) enable();
   })();
 </script>
 
@@ -5239,6 +5868,15 @@
       const s = w < 560 ? 0.62 : w < 900 ? 0.8 : 1;
       root.scale.setScalar(s);
       root.position.y = w < 560 ? 0.9 : 0.55;
+      // Two-column hero: centre the orb and its rings behind the portrait
+      const portrait = document.getElementById('portrait-stage');
+      root.position.x = 0;
+      if (portrait && w >= 1100) {
+        const pr = portrait.getBoundingClientRect(), cr = canvas.getBoundingClientRect();
+        const ndcX = ((pr.left + pr.width / 2 - cr.left) / w) * 2 - 1;
+        const halfW = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 8 * camera.aspect;
+        root.position.x = ndcX * halfW;
+      }
     }
     window.addEventListener('resize', resize, { passive: true });
     resize();
