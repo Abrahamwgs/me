@@ -3175,6 +3175,14 @@
     html.day .globe-tag i { color: color-mix(in srgb, var(--c) 45%, #161618); }
     html.day .globe-tag { border-color: color-mix(in srgb, var(--c) 55%, #161618 10%); box-shadow: none; }
     html.day ::selection { background: rgba(31, 90, 240, 0.22); color: #161618; }
+    /* 🔷 Scroll-driven 3D shapes (Three.js + GSAP ScrollTrigger); hidden while the hero's own scene is on screen */
+    .shapes-3d {
+      position: fixed; inset: 0; width: 100%; height: 100%; z-index: -2; pointer-events: none;
+      opacity: 0; transition: opacity 0.8s ease;
+    }
+    .shapes-3d.on { opacity: 0.6; }
+    /* Lenis animates the scroll itself; native smooth scrolling on top would make every step lag */
+    html.lenis { scroll-behavior: auto !important; }
   </style>
 
   <!-- Schema.org Structured Data -->
@@ -5808,11 +5816,13 @@
     }, { passive: true });
 
     // In-page links (nav, command palette, CTAs, back-to-top) scroll to the right panel
+    // Lenis (loaded later, deferred) owns smooth scrolling when present; native smooth scroll otherwise
+    const smoothTo = (top) => window.lenis ? window.lenis.scrollTo(top) : window.scrollTo({ top, behavior: 'smooth' });
     window.hpageScrollTo = (el) => {
       if (!on) return false;
       const t = el ? targetY(el) : 0;
       if (t == null) return false;
-      window.scrollTo({ top: t, behavior: 'smooth' }); // nav/palette close themselves in their own (earlier) click handlers
+      smoothTo(t); // nav/palette close themselves in their own (earlier) click handlers
       return true;
     };
     document.addEventListener('click', (e) => {
@@ -5836,7 +5846,8 @@
         if (el.scrollWidth > el.clientWidth + 1 && /(auto|scroll)/.test(getComputedStyle(el).overflowX)) return;
       }
       e.preventDefault();
-      window.scrollBy(0, e.deltaX * (e.deltaMode === 1 ? 16 : 1));
+      const d = e.deltaX * (e.deltaMode === 1 ? 16 : 1);
+      if (window.lenis) window.lenis.scrollTo(window.lenis.targetScroll + d); else window.scrollBy(0, d);
     }, { passive: false });
 
     // Touch: vertical swipes scroll natively (and slide the page); a clear sideways swipe flips one panel
@@ -5857,7 +5868,7 @@
       touch = null;
       if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
       const idx = clamp(panelIndexAt(window.scrollY) + (dx < 0 ? 1 : -1), 0, panels.length - 1);
-      window.scrollTo({ top: starts[idx], behavior: 'smooth' });
+      smoothTo(starts[idx]);
     }, { passive: true });
     window.addEventListener('touchcancel', () => { touch = null; }, { passive: true });
 
@@ -5867,7 +5878,7 @@
       if (e.target.closest && e.target.closest('input, textarea, select, [contenteditable="true"], [role="tablist"], .cmd-palette, .cmd-modal')) return;
       const idx = clamp(panelIndexAt(window.scrollY) + (e.key === 'ArrowRight' ? 1 : -1), 0, panels.length - 1);
       e.preventDefault();
-      window.scrollTo({ top: starts[idx], behavior: 'smooth' });
+      smoothTo(starts[idx]);
     });
 
     // Keyboard focus moving into another panel brings that panel (and the element) into view
@@ -5942,6 +5953,178 @@
       setTheme(!isDay(), btn);
     });
   })();
+</script>
+
+<!-- 🔷 GSAP + ScrollTrigger + Lenis (deferred; the page works without them) -->
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/lenis@1.1.20/dist/lenis.min.js"></script>
+<script type="module">
+  // Module scripts run after the deferred scripts above, in order, so the globals are ready here
+  const { gsap, ScrollTrigger, Lenis } = window;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (gsap && ScrollTrigger) {
+    gsap.registerPlugin(ScrollTrigger);
+    if (Lenis && !reduce) initLenis();
+    // Horizontal mode rebuilds the page height; re-measure scroll ranges when it switches
+    document.addEventListener('hmodechange', () => ScrollTrigger.refresh());
+    const desktop = window.matchMedia('(min-width: 769px)').matches;
+    if (!reduce && desktop && !(navigator.connection || {}).saveData) {
+      if ('requestIdleCallback' in window) requestIdleCallback(initShapes, { timeout: 3000 });
+      else setTimeout(initShapes, 1500);
+    }
+  }
+
+  // Smooth wheel scrolling. Touch stays native. Lenis runs on GSAP's ticker so ScrollTrigger never lags a frame.
+  function initLenis() {
+    const lenis = new Lenis({
+      lerp: 0.1,
+      // Anything that scrolls on its own (⌘K list, code panes) and the open palette keep the wheel
+      prevent: (n) => n.classList.contains('cmd-palette-backdrop') ||
+        (n.scrollHeight > n.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(n).overflowY)),
+    });
+    lenis.on('scroll', ScrollTrigger.update);
+    gsap.ticker.add((time) => lenis.raf(time * 1000));
+    gsap.ticker.lagSmoothing(0);
+    window.lenis = lenis;
+
+    // In-page links glide too. Horizontal mode handles (and preventDefaults) its own clicks first.
+    document.addEventListener('click', (e) => {
+      if (e.defaultPrevented || e.button !== 0) return;
+      const a = e.target.closest && e.target.closest('a[href^="#"]');
+      if (!a || a.classList.contains('skip-link')) return; // skip link keeps native focus behaviour
+      const id = decodeURIComponent(a.getAttribute('href').slice(1));
+      const el = id && id !== 'top' ? document.getElementById(id) : null;
+      if (id && id !== 'top' && !el) return;
+      e.preventDefault();
+      lenis.scrollTo(el || 0, { offset: -85 });
+      history.replaceState(null, '', el ? `#${id}` : location.pathname + location.search);
+    });
+  }
+
+  function initShapes() {
+    import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js') // same URL as the hero: one download
+      .then(buildShapes)
+      .catch((err) => console.warn('3D shapes unavailable:', err));
+  }
+
+  function buildShapes(THREE) {
+    const canvas = document.createElement('canvas');
+    canvas.className = 'shapes-3d';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.prepend(canvas);
+
+    const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: false, powerPreference: 'low-power' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+    camera.position.z = 14;
+
+    scene.add(new THREE.HemisphereLight(0xe9ddc4, 0x141414, 1.2));
+    const key = new THREE.DirectionalLight(0xffffff, 1.8);
+    key.position.set(4, 6, 8);
+    scene.add(key);
+    const rim = new THREE.PointLight(0x3d7eff, 60, 30);
+    rim.position.set(-6, -3, 5);
+    scene.add(rim);
+
+    const BLUE = 0x3d7eff, SAND = 0xd8c7a3;
+    const mat = (color, extra) => new THREE.MeshStandardMaterial({ color, metalness: 0.45, roughness: 0.3, flatShading: true, ...extra });
+    const blue = mat(BLUE), sand = mat(SAND), slate = mat(0x3a3f4a, { metalness: 0.6 });
+
+    // Tech icons built from primitives (no fonts or model files to download)
+    const group = (...kids) => { const g = new THREE.Group(); kids.forEach((k) => g.add(k)); return g; };
+    const at = (o, x = 0, y = 0, z = 0, rz = 0) => { o.position.set(x, y, z); o.rotation.z = rz; return o; };
+    // A straight bar from (x, y) at `deg` degrees, `len` long: the strokes of </> and the git graph's edges
+    const stroke = (x, y, deg, len, m, w = 0.22) => {
+      const a = deg * Math.PI / 180;
+      return at(new THREE.Mesh(new THREE.BoxGeometry(w, len, w), m), x + Math.cos(a) * len / 2, y + Math.sin(a) * len / 2, 0, a - Math.PI / 2);
+    };
+
+    function reactAtom() {
+      const ring = new THREE.TorusGeometry(1.4, 0.07, 8, 64);
+      const g = group(new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), sand));
+      [0, Math.PI / 3, -Math.PI / 3].forEach((r) => { const o = new THREE.Mesh(ring, blue); o.scale.y = 0.38; o.rotation.z = r; g.add(o); });
+      return g;
+    }
+    function cpuChip() {
+      const g = group(new THREE.Mesh(new THREE.BoxGeometry(2, 2, 0.25), slate), at(new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 0.14), blue), 0, 0, 0.18));
+      const pin = new THREE.BoxGeometry(0.12, 0.4, 0.08);
+      for (let i = 0; i < 5; i++) {
+        const o = -0.72 + i * 0.36;
+        [[o, 1.15, 0], [o, -1.15, 0], [1.15, o, Math.PI / 2], [-1.15, o, Math.PI / 2]].forEach(([x, y, r]) => g.add(at(new THREE.Mesh(pin, sand), x, y, 0, r)));
+      }
+      return g;
+    }
+    function codeBrackets() { // </>
+      return group(stroke(-1.5, 0, 40, 1, blue), stroke(-1.5, 0, -40, 1, blue), stroke(-0.35, -0.9, 70, 1.9, sand),
+        stroke(1.5, 0, 140, 1, blue), stroke(1.5, 0, -140, 1, blue));
+    }
+    function database() {
+      const disk = new THREE.CylinderGeometry(0.9, 0.9, 0.42, 32);
+      return group(...[-0.56, 0, 0.56].map((y, i) => at(new THREE.Mesh(disk, i === 1 ? sand : blue), 0, y)));
+    }
+    function gitGraph() {
+      const node = new THREE.SphereGeometry(0.22, 16, 12);
+      return group(stroke(0, -1.2, 90, 2.4, blue, 0.1), stroke(0, -0.4, 45, 1.27, blue, 0.1),
+        ...[[0, -1.2], [0, -0.4], [0, 1.2], [0.9, 0.5]].map(([x, y]) => at(new THREE.Mesh(node, sand), x, y)));
+    }
+
+    // [object, start position]: kept to the sides so they frame the content instead of covering it
+    const shapes = [
+      [reactAtom(), [-6, 2.4, 0]],
+      [cpuChip(), [6.2, -1.8, -1]],
+      [codeBrackets(), [-5.6, -3.2, -2]],
+      [database(), [5.8, 3.2, -2]],
+      [gitGraph(), [-1.5, -4.6, -4]],
+    ].map(([mesh, [x, y, z]]) => {
+      // pivot = scroll-driven position/rotation; mesh = its own slow idle spin
+      const pivot = new THREE.Group();
+      pivot.position.set(x, y, z);
+      pivot.add(mesh);
+      scene.add(pivot);
+      return { pivot, mesh };
+    });
+
+    // One timeline scrubbed across the whole page: each shape tumbles and drifts as you scroll
+    const tl = gsap.timeline({ defaults: { ease: 'none' }, scrollTrigger: { start: 0, end: 'max', scrub: 1.2 } });
+    shapes.forEach(({ pivot }, i) => {
+      const dir = i % 2 ? -1 : 1;
+      const { x, y } = pivot.position;
+      tl.to(pivot.rotation, { x: dir * Math.PI * 3, y: -dir * Math.PI * 4, z: dir * Math.PI, duration: 1 }, 0)
+        .to(pivot.position, { x: x * 1.12, y: y - dir * 3, duration: 0.5 }, 0)
+        .to(pivot.position, { x: x * 0.92, y: -y, duration: 0.5 }, 0.5)
+        .to(pivot.scale, { x: 1.25, y: 1.25, z: 1.25, duration: 0.5, yoyo: true, repeat: 1 }, 0);
+    });
+    tl.to(camera.position, { z: 11.5, duration: 0.5, yoyo: true, repeat: 1 }, 0);
+
+    function resize() {
+      renderer.setSize(window.innerWidth, window.innerHeight, false);
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+    }
+    const tick = (time, delta) => {
+      const dt = Math.min(delta, 50) / 1000;
+      shapes.forEach(({ mesh }, i) => { mesh.rotation.y += dt * (0.25 + i * 0.05); mesh.rotation.x += dt * 0.12; });
+      renderer.render(scene, camera);
+    };
+
+    // Draw only while the hero's own scene is off screen; free the buffer after fading out
+    let on = false, releaseTimer;
+    function setOn(v) {
+      if (v === on) return;
+      on = v;
+      clearTimeout(releaseTimer);
+      if (v) { resize(); gsap.ticker.add(tick); }
+      else { gsap.ticker.remove(tick); releaseTimer = setTimeout(() => renderer.setSize(1, 1, false), 900); }
+      canvas.classList.toggle('on', v);
+    }
+    const hero = document.querySelector('.hero');
+    if (hero) new IntersectionObserver(([e]) => setOn(e.intersectionRatio < 0.35), { threshold: [0, 0.35, 0.7, 1] }).observe(hero);
+    else setOn(true);
+    window.addEventListener('resize', () => { if (on) resize(); }, { passive: true });
+  }
 </script>
 
 <!-- 🧊 WebGL Hero Scene (Three.js, loaded as an ES module; page works without it) -->

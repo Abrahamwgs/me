@@ -156,7 +156,14 @@ Enhances search engine indexing and knowledge-graph understanding of developer s
   * Direct Upwork hire CTA styled in electric blue.
   * Mobile animated hamburger toggle with accessibility attributes (`aria-expanded`, `aria-controls`).
 
-### ☀️ Day Mode (latest update)
+### 🔷 Scroll-Driven 3D Shapes · GSAP ScrollTrigger · Lenis (latest update)
+* **3D tech objects**: a fixed Three.js layer with a React atom, a CPU chip, `</>` code brackets, a database stack and a git branch graph. They are built from boxes, spheres, tori and cylinders, so there are no fonts or model files to download. They are electric blue and sand, and kept to the sides of the content.
+* **ScrollTrigger**: one GSAP timeline is scrubbed across the whole page (`start: 0, end: 'max'`). It makes the shapes tumble, drift and swell as you scroll, in both the horizontal and the vertical layout. It is refreshed whenever horizontal mode switches on or off.
+* **Lenis** (1.1.20): smooth wheel scrolling driven by `gsap.ticker`, so ScrollTrigger updates in the same frame. Touch scrolling stays native. The horizontal mode's smooth jumps (nav, arrow keys, swipes, sideways wheel) go through `lenis.scrollTo`. Anything that scrolls on its own, such as the ⌘K list or code panes, keeps the wheel through Lenis's `prevent` hook.
+* **Cost control**: the shapes load only on desktop (≥769px), not with reduced motion or data saver, and only once the browser is idle. They draw only while the hero's own scene is off screen, and free their buffer (1×1) when you return to the hero. Pixel ratio is capped at 1.25 with no MSAA. Three.js is imported from the same URL as the hero, so it is downloaded once.
+* **Libraries**: GSAP 3.12.5, ScrollTrigger and Lenis load from jsDelivr with `defer`. If they fail to load, the page works as before.
+
+### ☀️ Day Mode
 * **Toggle**: the sun/moon button left of "Hire on Upwork", the ⌘K palette entry "Toggle Day / Night Mode", or `theme day|night` in the try-me shell.
 * **Saved and flash-free**: the choice is stored in `localStorage` (`aw-theme`), and a tiny script in `<head>` applies it before first paint. Night (charcoal) is the default for first-time visitors. The browser `theme-color` updates too.
 * **How it works**: colours in the CSS are written as `rgba(var(--ink-rgb), a)`, `rgba(var(--surface-rgb), a)`, `rgba(var(--sand-rgb), a)` and so on, plus `--text`, `--muted` and `--primary`. `html.day` swaps those values to sand paper `#f3eee4`, charcoal ink `#161618`, bronze sand `#7a5c2b` and a deeper electric blue `#1f5af0`. All body text keeps at least 4.5:1 contrast. Shadows are scaled down through `--shadow-k`.
