@@ -156,7 +156,16 @@ Enhances search engine indexing and knowledge-graph understanding of developer s
   * Direct Upwork hire CTA styled in electric blue.
   * Mobile animated hamburger toggle with accessibility attributes (`aria-expanded`, `aria-controls`).
 
-### 🔷 Scroll-Driven 3D Shapes · GSAP ScrollTrigger · Lenis (latest update)
+### 💧 Liquid Glass UI (latest update)
+* **Where**: the nav pill, every card (services, why-me, projects, timeline, metrics, about and CV cards), the CTA banner, the spotlight, the ⌘K palette, toasts, outline buttons, the theme and menu toggles, social icons and the portrait chips.
+* **Recipe** (one rule at the end of the `<style>` block):
+  * a translucent tint plus `backdrop-filter: blur(20px) saturate(180%)`;
+  * a 1px light edge, a bright inset specular line along the top, a faint inner glow, and a soft diagonal sheen gradient.
+* **Day mode**: the tokens (`--glass-tint`, `--glass-edge`, `--glass-hi`, `--glass-lo`, `--glass-sheen`) switch to frosted white. Inside `.keep-dark` panels they stay dark.
+* **Accessibility**: `prefers-reduced-transparency: reduce` gets solid surfaces instead.
+* **Cost**: the cards' blur was switched off in the earlier performance pass and is back on, because the glass needs it. Each visible glass card re-blurs what's behind it every frame while the 3D objects move. Only one or two panels are on screen at a time in horizontal mode. The wide marquee and the dev HUD stay unblurred.
+
+### 🔷 Scroll-Driven 3D Shapes · GSAP ScrollTrigger · Lenis
 * **3D tech objects**: a fixed Three.js layer with a React atom, a CPU chip, `</>` code brackets, a database stack and a git branch graph. They are built from boxes, spheres, tori and cylinders, so there are no fonts or model files to download. They are electric blue and sand, and kept to the sides of the content.
 * **ScrollTrigger**: one GSAP timeline is scrubbed across the whole page (`start: 0, end: 'max'`). It makes the shapes tumble, drift and swell as you scroll, in both the horizontal and the vertical layout. It is refreshed whenever horizontal mode switches on or off.
 * **Lenis** (1.1.20): smooth wheel scrolling driven by `gsap.ticker`, so ScrollTrigger updates in the same frame. Touch scrolling stays native. The horizontal mode's smooth jumps (nav, arrow keys, swipes, sideways wheel) go through `lenis.scrollTo`. Anything that scrolls on its own, such as the ⌘K list or code panes, keeps the wheel through Lenis's `prevent` hook.
