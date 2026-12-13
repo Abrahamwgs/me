@@ -51,7 +51,7 @@ Comprehensive architectural and implementation guide for the personal portfolio 
 
 This repository houses a high-performance, single-page developer portfolio designed to showcase front-end engineering expertise, verified credentials, and client-focused freelance services for platforms like Upwork.
 
-The design combines a **dark cyberpunk developer telemetry aesthetic** (matrix grids, status crosshairs, monospace telemetry kickers, HUD status badges) with **rigorous modern front-end best practices** (zero runtime dependencies, semantic HTML5, fluid typography, smooth animations, and WCAG accessibility).
+The design combines a **charcoal, sand and electric-blue liquid-glass look with wide Archivo headlines** with **rigorous modern front-end best practices** (zero runtime dependencies, semantic HTML5, fluid typography, smooth animations, and WCAG accessibility).
 
 ---
 
@@ -124,8 +124,8 @@ flowchart TD
 * **Social Graph Tags:** Complete Open Graph (`og:*`) and Twitter Card (`twitter:*`) meta tags for rich link previews on Upwork, LinkedIn, Discord, and Slack.
 * **Data-URI Favicon:** Inline SVG favicon (`AW` monogram on charcoal with an electric-blue glow), eliminating extra HTTP roundtrips.
 * **Typography:** Preconnected Google Fonts loading:
-  * `Plus Jakarta Sans`: Geometric modern sans-serif for body and UI elements.
-  * `JetBrains Mono`: Clean monospace for telemetry headers, code blocks, and metrics.
+  * `Archivo` (variable): expanded width (125%) for headings, normal width for body text and labels.
+  * `JetBrains Mono`: only inside the code window, shell and CV file header.
 * **Icons:** Font Awesome 6.5.1 CDN for interface iconography.
 
 ### 2. Structured Data (Schema.org JSON-LD)
@@ -149,14 +149,23 @@ Line `2258` embeds rich schema markup:
 Enhances search engine indexing and knowledge-graph understanding of developer skills.
 
 ### 3. Header & Single-Row Navigation
-* **Brand Identity:** Avatar pill (`AW`) with live `DEV_READY` pulsing status dot.
+* **Brand Identity:** Avatar pill (`AW`) and the name set in wide Archivo.
 * **Navigation Links:** Smooth scrolling links targeting `#about`, `#services`, `#skills`, `#why-me`, `#experience`, `#projects`, and `#credentials`.
 * **Action Utilities:**
   * Day / night mode toggle (sun / moon), remembered between visits. The Command Palette opens with `⌘K` / `Ctrl+K`.
   * Direct Upwork hire CTA styled in electric blue.
   * Mobile animated hamburger toggle with accessibility attributes (`aria-expanded`, `aria-controls`).
 
-### 💧 Liquid Glass UI (latest update)
+### 🔤 Type & Labels Pass (latest update)
+* **One type family**: Archivo (variable). Headings, the hero name and the wordmark use its expanded width (`font-stretch: 125%`, weight 800). Card titles use 112%, and body text the normal width. The wide, two-line hero name is the page's single loud typographic moment.
+* **Monospace only for code**: `--font-mono` now points at Archivo, and `.ide-window`, `.cv-preview-header`, `pre`, `code` and `kbd` reset it to JetBrains Mono.
+* **Less chrome above headings**: each section is now a heading plus one sentence. The removed pieces are:
+  * the `// 0N.` label bars and the fake status strings (`[SPEC: …]`, `ID: 01 // …`, `DEV_READY`, `developer.specialization =`);
+  * the small labels above each heading, the gradient underline and the `+` corner marks;
+  * the text-scramble script that animated those labels.
+* **Sentence-case labels**: metric, project-type, credential-group and hint labels are no longer forced into spaced capitals.
+
+### 💧 Liquid Glass UI
 * **Where**: the nav pill, every card (services, why-me, projects, timeline, metrics, about and CV cards), the CTA banner, the spotlight, the ⌘K palette, toasts, outline buttons, the theme and menu toggles, social icons and the portrait chips.
 * **Recipe** (one rule at the end of the `<style>` block):
   * a translucent tint plus `backdrop-filter: blur(20px) saturate(180%)`;
@@ -227,7 +236,7 @@ Enhances search engine indexing and knowledge-graph understanding of developer s
 * **Interactive shell** (`try-me.sh` tab in the About IDE): commands `help, about, skills, projects, experience, contact, social, hire, cv, goto <section>, whoami, date, clear`, with history (↑/↓) and Tab completion. Output is built with `textContent` only (no HTML injection). Also reachable from the ⌘K palette.
 * **3D scroll reveals:** sections swing in with a perspective `rotateX` transition.
 * **3D tilt** on project, service, and "why me" cards; **3D pointer tilt** on the hero name.
-* **Custom cursor** (dot + lagging ring that grows on interactive elements) and **text-decode effect** on section kickers.
+* **Custom cursor** (dot + lagging ring that grows on interactive elements).
 * Note: the site now has one runtime dependency — Three.js, loaded lazily from jsDelivr only for the hero scene.
 
 ### ✨ V3 Polish Layer
@@ -360,7 +369,6 @@ All styling is parameterized through CSS Custom Properties defined at the root:
 
 ### 2. Cyberpunk & Telemetry Aesthetic Elements
 * **Background Grid & Radial Glows:** Dual-layer background with a soft electric-blue glow and a faint sand light cone over charcoal, with a 36px &times; 36px sand-tinted grid.
-* **Telemetry Kickers (`.section-kicker-bar`):** Monospaced status bars with section numbering (e.g., `// 01. OVERVIEW & PHILOSOPHY [SPEC: DEV_PROFILE_V2]`).
 * **Crosshair Corners (`.card-crosshair` / `.metric-corner-*`):** Technical plus signs (`+`) positioned at card vertices for a blueprint engineering feel.
 * **Pulsing Status Dots (`.status-dot` / `.hud-led`):** CSS keyframe animated electric-blue indicators showing live readiness.
 
@@ -457,7 +465,6 @@ When you earn a new certification:
    * **Hero metric:** `<div class="metric-num">53+</div>`
    * **IDE config tab:** `<span class="c-prop">credentialsVerified</span>: <span class="c-num">53</span>,`
    * **IDE terminal tab:** `<span class="t-yellow">&check; 53 Verified Credentials Synced ...</span>`
-   * **Credentials kicker:** `[INDEX: 53_VERIFIED // ZERO_EXCLUSIONS]`
    * **Cert stats banner:** `53 Verified Credentials & Badges`
    * **Filter button:** `<button class="filter-btn active" data-filter="all">All Credentials (53)</button>`
    * **Command palette:** `<span>Verified Credentials (53)</span>`
@@ -533,6 +540,6 @@ Then visit `http://localhost:8000` in your browser.
 
 * **Developer:** [Abraham Worku Gebreselassie](https://www.upwork.com/freelancers/~01ae0d1ace8d1442d3)
 * **Design & Code:** Crafted with semantic HTML5, modern CSS3, and ES6+ JavaScript.
-* **Fonts:** [Plus Jakarta Sans](https://fonts.google.com/specimen/Plus+Jakarta+Sans) and [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono).
+* **Fonts:** [Archivo](https://fonts.google.com/specimen/Archivo) and [JetBrains Mono](https://fonts.google.com/specimen/JetBrains+Mono).
 * **Icons:** [Font Awesome 6](https://fontawesome.com/).
 

@@ -31,7 +31,7 @@
   <!-- Fonts & Icons -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
   <style>
@@ -154,7 +154,7 @@
 
     body {
       margin: 0;
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-family: 'Archivo', system-ui, -apple-system, sans-serif;
       background-color: var(--bg);
       background-image: 
         radial-gradient(circle at 50% 0%, rgba(61, 126, 255, 0.1), transparent 48%),
@@ -280,26 +280,6 @@
       display: flex;
       align-items: center;
       gap: 8px;
-    }
-
-    .brand-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 0.65rem;
-      padding: 2px 8px;
-      border-radius: var(--radius-pill);
-      background: var(--primary-dim);
-      border: 1px solid var(--primary-border);
-      color: var(--primary);
-      background: rgba(61, 126, 255, 0.1);
-      border: 1px solid rgba(61, 126, 255, 0.3);
-      color: var(--sand-light);
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-      white-space: nowrap;
-      font-family: var(--font-mono);
     }
     .badge-dot {
       width: 6px;
@@ -647,16 +627,6 @@
       max-width: 950px;
     }
 
-    .hero-line-muted {
-      color: var(--muted);
-      font-weight: 600;
-      font-family: var(--font-mono);
-      font-size: clamp(1rem, 2.5vw, 1.4rem);
-      letter-spacing: -0.01em;
-      display: inline-block;
-      margin-bottom: 0.25rem;
-    }
-
     .typing-line {
       display: inline-block;
       text-align: center;
@@ -763,24 +733,6 @@
       transform: translateY(-2px);
       box-shadow: 0 8px 24px rgba(0, 0, 0, calc(0.4 * var(--shadow-k)));
     }
-    .metric-corner-tl, .metric-corner-br {
-      position: absolute;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: rgba(61, 126, 255, 0.35);
-      pointer-events: none;
-      line-height: 1;
-    }
-    .metric-corner-tl { top: 6px; left: 8px; }
-    .metric-corner-br { bottom: 6px; right: 8px; }
-    .metric-kicker {
-      font-family: var(--font-mono);
-      font-size: 0.65rem;
-      color: var(--primary);
-      letter-spacing: 0.08em;
-      margin-bottom: 4px;
-      font-weight: 700;
-    }
 
     .metric-num {
       font-size: 1.65rem;
@@ -809,41 +761,12 @@
       scroll-margin-top: 85px;
     }
 
-    .section-kicker-bar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
-      color: var(--primary);
-      margin-bottom: 0.75rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-    }
-    .kicker-tag { font-weight: 700; }
-    .kicker-spec {
-      color: var(--muted-2);
-      font-size: 0.68rem;
-    }
-
     .section-title {
       color: var(--text);
       font-size: clamp(1.6rem, 3.5vw, 2.25rem);
       font-weight: 800;
       letter-spacing: -0.03em;
       margin: 0 0 1rem;
-    }
-
-    .section-title span {
-      display: block;
-      font-size: 0.75rem;
-      font-weight: 700;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--sand);
-      margin-bottom: 0.4rem;
-      font-family: var(--font-mono);
     }
 
     .section-lead {
@@ -871,23 +794,6 @@
     .card:hover {
       border-color: var(--border-hover);
     }
-
-    /* About Section */
-    /* Precision Designer Corner Crosshairs */
-    .card-crosshair {
-      position: absolute;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
-      color: rgba(61, 126, 255, 0.35);
-      line-height: 1;
-      pointer-events: none;
-      user-select: none;
-      font-weight: 300;
-    }
-    .card-crosshair.tl { top: 8px; left: 10px; }
-    .card-crosshair.tr { top: 8px; right: 10px; }
-    .card-crosshair.bl { bottom: 8px; left: 10px; }
-    .card-crosshair.br { bottom: 8px; right: 10px; }
 
     /* Interactive Spotlight hover */
     .card::before, .service-card::before, .why-me-card::before, .project-card::before, .timeline-content::before, .skill-category::before {
@@ -1916,7 +1822,6 @@
     /* Responsive Breakpoints */
     /* Navbar: shed width progressively so the Upwork button never overflows the pill */
     @media (max-width: 1360px) {
-      .brand-badge { display: none; }
       .nav-links a { padding: 6px 9px; }
     }
     @media (max-width: 1240px) {
@@ -1985,11 +1890,6 @@
         padding: 12px 16px;
         padding-top: max(12px, env(safe-area-inset-top));
       }
-      .section-kicker-bar {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 4px;
-      }
     }
 
     @media (max-width: 640px) {
@@ -2023,9 +1923,6 @@
         display: none;
       }
       .prompt-status {
-        display: none;
-      }
-      .card-crosshair {
         display: none;
       }
       .timeline-item {
@@ -2289,17 +2186,6 @@
       pointer-events: auto;
     }
 
-    .service-card-meta {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-family: var(--font-mono);
-      font-size: 0.68rem;
-      color: var(--primary);
-      margin-bottom: 0.75rem;
-      letter-spacing: 0.06em;
-    }
-
     /* Curriculum Vitae (CV) Section */
     .cv-card {
       padding: clamp(1.8rem, 4vw, 2.75rem);
@@ -2553,7 +2439,6 @@
       font-size: clamp(1.25rem, 3.4vw, 2.1rem);
       letter-spacing: -0.02em; line-height: 1.25;
     }
-    .hero-role .hero-line-muted { font-size: 0.62em; margin: 0; color: var(--muted-2); }
     .typing-line { text-align: left; max-width: 100%; white-space: nowrap; }
     .type-caret {
       display: inline-block; width: 3px; height: 1em; margin-left: 4px; vertical-align: -0.12em;
@@ -2677,7 +2562,7 @@
       margin: 14px auto 0; display: flex; align-items: center; gap: 8px;
       padding: 9px 18px; border-radius: var(--radius-pill);
       background: rgba(61, 126, 255, 0.06); border: 1px dashed var(--primary-border);
-      color: var(--primary); font: 600 0.82rem/1 'Plus Jakarta Sans', system-ui, sans-serif; cursor: pointer;
+      color: var(--primary); font: 600 0.82rem/1 'Archivo', system-ui, sans-serif; cursor: pointer;
       transition: background 0.2s, border-color 0.2s, transform 0.2s;
     }
     .cert-more-btn:hover { background: var(--primary-dim); border-style: solid; transform: translateY(-1px); }
@@ -2720,7 +2605,7 @@
     }
     .hero-3d.ready { opacity: 1; }
     .hero:has(.hero-3d.ready) .hero-aurora { display: none; }
-    .hero-hello, .hero-lead, .hero-role .hero-line-muted { text-shadow: 0 2px 14px rgba(var(--bg-rgb), 0.95), 0 0 2px rgba(var(--bg-rgb), 0.8); }
+    .hero-hello, .hero-lead { text-shadow: 0 2px 14px rgba(var(--bg-rgb), 0.95), 0 0 2px rgba(var(--bg-rgb), 0.8); }
     .hero-lead { color: var(--text-soft); }
     .hero-name {
       transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
@@ -3008,7 +2893,6 @@
     }
     /* Never let the flex column squash the card strip: its overflow:hidden would crop the card buttons */
     .hscroll-on .hscroll-sticky > * { flex-shrink: 0; }
-    .hscroll-on .section-kicker-bar { margin-bottom: 1rem; }
     .hscroll-on .section-title { margin-bottom: 0.6rem; }
     .hscroll-on .project-card { padding: 1.6rem 1.75rem; }
     @media (max-height: 820px) {
@@ -3017,7 +2901,6 @@
     }
     /* Short windows: compact heading and cards so the pinned view still fits */
     @media (max-height: 800px) {
-      .hscroll-on .section-kicker-bar { display: none; }
       .hscroll-on .section-title { font-size: 1.6rem; margin-bottom: 0.8rem; }
       .hscroll-on .project-card { padding: 1.2rem 1.4rem; }
       .hscroll-on .project-top-meta { margin-bottom: 0.6rem; }
@@ -3045,7 +2928,7 @@
     }
     /* Even shorter (e.g. 1024×560, 1280×520): drop the label/underline and clamp descriptions to 2 lines */
     @media (max-height: 580px) {
-      .hscroll-on .section-title span, .hscroll-on .section-title::after { display: none; }
+      .hscroll-on .section-title::after { display: none; }
       .hscroll-on .project-desc { -webkit-line-clamp: 2; line-clamp: 2; }
     }
     .hscroll-on .hscroll-head, .hscroll-on .hscroll-progress {
@@ -3224,6 +3107,22 @@
         -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--bg-surface);
       }
     }
+    /* =========================================================
+       🔤 TYPE: Archivo, one variable family. Headings use its expanded width, body text the normal
+       width. JetBrains Mono is kept only where the text is code.
+       ========================================================= */
+    :root { --font-mono: 'Archivo', system-ui, sans-serif; } /* small labels that borrowed the code face now use the text face */
+    .ide-window, .cv-preview-header, pre, code, kbd { --font-mono: 'JetBrains Mono', monospace; }
+    h1, h2, .hero-name, .section-title, .logo { font-stretch: 125%; }
+    h3 { font-stretch: 112%; }
+    .hero-name { font-weight: 800; letter-spacing: -0.035em; line-height: 0.92; }
+    .section-title { font-weight: 800; font-size: clamp(1.9rem, 3.8vw, 2.7rem); letter-spacing: -0.025em; line-height: 1.04; }
+    .section-title::after { content: none; }
+    .section-lead { max-width: 34rem; }
+    /* Labels read in sentence case; only the code window keeps its terminal styling */
+    .metric-label, .project-kicker, .cert-group-title, .spotlight-tag, .curriculum-label, .globe-hint, .globe-stats span, .hp-hint {
+      text-transform: none; letter-spacing: 0;
+    }
   </style>
 
   <!-- Schema.org Structured Data -->
@@ -3277,7 +3176,6 @@
       <div class="brand-avatar" aria-hidden="true">AW</div>
       <div class="brand-identity">
         <span class="logo">Abraham Worku</span>
-        <span class="brand-badge"><span class="badge-dot"></span> DEV_READY</span>
       </div>
     </a>
     <nav class="nav-links" id="nav-links" aria-label="Main Navigation">
@@ -3334,7 +3232,6 @@
     <h1 id="hero-heading" class="hero-enter" style="--d:2">
       <span class="hero-name">Abraham Worku</span>
       <span class="hero-role">
-        <span class="hero-line-muted">developer.specialization =</span>
         <span class="typing-line" id="typing-line">
           <span class="typing-text" id="typewriter">Front-End Web Developer</span><span class="type-caret" aria-hidden="true"></span>
         </span>
@@ -3399,30 +3296,18 @@
     <!-- Modern Key Metrics Row with High-Tech Indicators -->
     <div class="hero-metrics hero-enter" style="--d:6">
       <div class="metric-card">
-        <div class="metric-corner-tl">+</div>
-        <div class="metric-corner-br">+</div>
-        <div class="metric-kicker">// VERIFIED</div>
         <div class="metric-num"><span class="count-up" data-target="52">52</span>+</div>
         <div class="metric-label">Verified Badges &amp; Certs</div>
       </div>
       <div class="metric-card">
-        <div class="metric-corner-tl">+</div>
-        <div class="metric-corner-br">+</div>
-        <div class="metric-kicker">// DESIGN SYSTEM</div>
         <div class="metric-num"><span class="count-up" data-target="100">100</span>%</div>
         <div class="metric-label">Responsive &amp; Pixel-Perfect</div>
       </div>
       <div class="metric-card">
-        <div class="metric-corner-tl">+</div>
-        <div class="metric-corner-br">+</div>
-        <div class="metric-kicker">// VELOCITY</div>
         <div class="metric-num">Fast</div>
         <div class="metric-label">AI-Assisted Delivery</div>
       </div>
       <div class="metric-card">
-        <div class="metric-corner-tl">+</div>
-        <div class="metric-corner-br">+</div>
-        <div class="metric-kicker">// ARCHITECTURE</div>
         <div class="metric-num">Modern</div>
         <div class="metric-label">React · Tailwind · Three.js</div>
       </div>
@@ -3459,18 +3344,10 @@
   <!-- About Section -->
   <section class="section reveal" id="about" aria-labelledby="about-heading">
     <div class="card about-card">
-      <div class="card-crosshair tl">+</div>
-      <div class="card-crosshair tr">+</div>
-      <div class="card-crosshair bl">+</div>
-      <div class="card-crosshair br">+</div>
 
-      <div class="section-kicker-bar">
-        <span class="kicker-tag">// 01. OVERVIEW &amp; PHILOSOPHY</span>
-        <span class="kicker-spec">[SPEC: DEV_PROFILE_V2]</span>
-      </div>
 
       <h2 id="about-heading" class="section-title">
-        <span>Software Engineering &amp; UI Craft</span>About Me
+        About Me
       </h2>
 
       <div class="about-grid">
@@ -3579,7 +3456,7 @@
   <span class="c-prop">--color-primary</span>:   <span class="c-string">#3d7eff</span>; <span class="c-comment">/* Electric Blue */</span>
   <span class="c-prop">--color-sand</span>:      <span class="c-string">#d8c7a3</span>; <span class="c-comment">/* Sand */</span>
   <span class="c-prop">--color-charcoal</span>:  <span class="c-string">#141414</span>; <span class="c-comment">/* Charcoal */</span>
-  <span class="c-prop">--typography</span>:      <span class="c-string">'Plus Jakarta Sans'</span>;
+  <span class="c-prop">--typography</span>:      <span class="c-string">'Archivo'</span>;
   <span class="c-prop">--code-font</span>:       <span class="c-string">'JetBrains Mono'</span>;
   <span class="c-prop">--grid-baseline</span>:   <span class="c-num">8px</span>;
   <span class="c-prop">--glass-blur</span>:      <span class="c-num">24px</span>;
@@ -3601,13 +3478,9 @@
 
   <!-- Services Section: What I Can Build For You -->
   <section class="section reveal" id="services" aria-labelledby="services-heading">
-    <div class="section-kicker-bar">
-      <span class="kicker-tag">// 02. CAPABILITIES &amp; ARCHITECTURE</span>
-      <span class="kicker-spec">[SPEC: PRODUCTION_FRONTEND]</span>
-    </div>
 
     <h2 id="services-heading" class="section-title">
-      <span>Services</span>What I Can Build For You
+      What I Can Build For You
     </h2>
     <p class="section-lead">
       End-to-end frontend solutions tailored to your project requirements and designed for long-term reliability.
@@ -3616,10 +3489,6 @@
     <div class="services-grid">
       <!-- 1 -->
       <div class="service-card">
-        <div class="service-card-meta">
-          <span>ID: 01 // ARCHITECTURE</span>
-          <span>[FULL_LIFECYCLE]</span>
-        </div>
         <div class="service-icon-wrap">
           <i class="fa-solid fa-globe" aria-hidden="true"></i>
         </div>
@@ -3629,10 +3498,6 @@
 
       <!-- 2 -->
       <div class="service-card">
-        <div class="service-card-meta">
-          <span>ID: 02 // PERFORMANCE</span>
-          <span>[HIGH_CONVERSION]</span>
-        </div>
         <div class="service-icon-wrap">
           <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
         </div>
@@ -3642,10 +3507,6 @@
 
       <!-- 3 -->
       <div class="service-card">
-        <div class="service-card-meta">
-          <span>ID: 03 // DESIGN_SYSTEM</span>
-          <span>[CUSTOM_UI]</span>
-        </div>
         <div class="service-icon-wrap">
           <i class="fa-solid fa-address-card" aria-hidden="true"></i>
         </div>
@@ -3655,10 +3516,6 @@
 
       <!-- 4 -->
       <div class="service-card">
-        <div class="service-card-meta">
-          <span>ID: 04 // RESPONSIVE</span>
-          <span>[MOBILE_FIRST]</span>
-        </div>
         <div class="service-icon-wrap">
           <i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>
         </div>
@@ -3668,10 +3525,6 @@
 
       <!-- 5 -->
       <div class="service-card">
-        <div class="service-card-meta">
-          <span>ID: 05 // OPTIMIZATION</span>
-          <span>[CORE_WEB_VITALS]</span>
-        </div>
         <div class="service-icon-wrap">
           <i class="fa-solid fa-wrench" aria-hidden="true"></i>
         </div>
@@ -3681,10 +3534,6 @@
 
       <!-- 6: CTA card -->
       <a href="https://www.upwork.com/freelancers/~01ae0d1ace8d1442d3" target="_blank" rel="noopener noreferrer" class="service-card service-cta-card">
-        <div class="service-card-meta">
-          <span>ID: 06 // YOUR_IDEA</span>
-          <span>[LET'S_TALK]</span>
-        </div>
         <div class="service-icon-wrap">
           <i class="fa-solid fa-lightbulb" aria-hidden="true"></i>
         </div>
@@ -3697,13 +3546,9 @@
 
   <!-- Technologies & Tools I Use -->
   <section class="section reveal" id="skills" aria-labelledby="skills-heading">
-    <div class="section-kicker-bar">
-      <span class="kicker-tag">// 03. SYSTEM_STACK &amp; TOOLING</span>
-      <span class="kicker-spec">[STACK: MODERN_WEB_STANDARDS]</span>
-    </div>
 
     <h2 id="skills-heading" class="section-title">
-      <span>Tech Stack</span>Technologies &amp; Tools I Use
+      Technologies &amp; Tools I Use
     </h2>
     <p class="section-lead">
       A carefully chosen stack of modern core web standards, powerful UI libraries, and accelerated developer tooling.
@@ -3802,13 +3647,9 @@
 
   <!-- Why Clients Like Working With Me -->
   <section class="section reveal" id="why-me" aria-labelledby="why-heading">
-    <div class="section-kicker-bar">
-      <span class="kicker-tag">// 04. CLIENT_ASSURANCE &amp; VALUE</span>
-      <span class="kicker-spec">[RATING: TOP_TIER_COLLABORATION]</span>
-    </div>
 
     <h2 id="why-heading" class="section-title">
-      <span>Value Proposition</span>Why Clients Like Working With Me
+      Why Clients Like Working With Me
     </h2>
     <p class="section-lead">
       I treat every client's project with ownership, transparency, and high quality standards.
@@ -3840,13 +3681,9 @@
 
   <!-- Experience Section -->
   <section class="section reveal" id="experience" aria-labelledby="experience-heading">
-    <div class="section-kicker-bar">
-      <span class="kicker-tag">// 05. CAREER_TIMELINE.LOG</span>
-      <span class="kicker-spec">[BRANCH: PRODUCTION_DELIVERY]</span>
-    </div>
 
     <h2 id="experience-heading" class="section-title">
-      <span>Career Journey</span>Work Experience
+      Work Experience
     </h2>
     <p class="section-lead">
       My professional background delivering modern web applications, client solutions, and user-centric interfaces.
@@ -3965,13 +3802,9 @@
     <div class="hscroll-sticky">
     <span class="hscroll-bg-word" aria-hidden="true">PROJECTS</span>
     <div class="hscroll-head">
-    <div class="section-kicker-bar">
-      <span class="kicker-tag">// 06. PRODUCTION_BUILDS &amp; REPOSITORIES</span>
-      <span class="kicker-spec">[STATUS: REPOSITORIES_LIVE // GITHUB_VERIFIED]</span>
-    </div>
 
     <h2 id="projects-heading" class="section-title">
-      <span>Portfolio</span>Featured Projects
+      Featured Projects
     </h2>
     <p class="section-lead">
       Real-world applications and functional systems built to solve practical challenges.
@@ -4108,13 +3941,9 @@
   <!-- Verified Credentials & Badges (Interactive Filter) -->
   <section class="section reveal" id="credentials" aria-labelledby="credentials-heading">
     <div class="credentials-wrap">
-      <div class="section-kicker-bar" style="margin-bottom: 1.25rem;">
-        <span class="kicker-tag">// 07. PROOF_OF_COMPETENCY &amp; BADGES</span>
-        <span class="kicker-spec">[INDEX: 52_VERIFIED // ZERO_EXCLUSIONS]</span>
-      </div>
 
       <h2 id="credentials-heading" class="section-title">
-        <span>Proof of Expertise</span>Verified Credentials & Badges
+        Verified Credentials & Badges
       </h2>
       <p class="section-lead">
         Credentials verified across industry leaders including Cisco, IBM, Meta, Scrimba, O'Reilly, MongoDB, Coursera, Udacity, and Udemy.
@@ -4426,23 +4255,15 @@
 
   <!-- Curriculum Vitae (CV) Section -->
   <section class="section reveal" id="cv" aria-labelledby="cv-heading">
-    <div class="section-kicker-bar">
-      <span class="kicker-tag">// 08. CURRICULUM_VITAE &amp; RESUME</span>
-      <span class="kicker-spec">[FORMAT: OFFICIAL_PDF // VERIFIED]</span>
-    </div>
 
     <h2 id="cv-heading" class="section-title">
-      <span>Official Documentation</span>Curriculum Vitae &amp; Resume
+      Curriculum Vitae &amp; Resume
     </h2>
     <p class="section-lead">
       Download or preview my verified Curriculum Vitae detailing front-end engineering, full-stack systems, verified credentials, and technical background.
     </p>
 
     <div class="cv-card card">
-      <div class="card-crosshair tl">+</div>
-      <div class="card-crosshair tr">+</div>
-      <div class="card-crosshair bl">+</div>
-      <div class="card-crosshair br">+</div>
 
       <div class="cv-content-grid">
         <div class="cv-info">
@@ -5315,37 +5136,6 @@
     document.addEventListener('mouseleave', () => document.body.classList.remove('has-cursor'));
   })();
 
-  // ---- Text scramble / decode effect on section kickers ----
-  (function initScramble() {
-    const targets = document.querySelectorAll('.kicker-tag');
-    if (!targets.length || prefersReducedMotion || !('IntersectionObserver' in window)) return;
-    const glyphs = '!<>-_\\/[]{}=+*^?#01ABCDEF';
-    function scramble(el) {
-      const final = el.textContent;
-      const total = 32;
-      let frame = 0;
-      function tick() {
-        const progress = frame / total;
-        let out = '';
-        for (let i = 0; i < final.length; i++) {
-          const ch = final[i];
-          if (ch === ' ' || i < progress * final.length) out += ch;
-          else out += glyphs[(Math.random() * glyphs.length) | 0];
-        }
-        el.textContent = out;
-        frame++;
-        if (frame <= total) requestAnimationFrame(tick);
-        else el.textContent = final;
-      }
-      tick();
-    }
-    const io = new IntersectionObserver((entries, obs) => {
-      entries.forEach(entry => {
-        if (entry.isIntersecting) { setTimeout(() => scramble(entry.target), 250); obs.unobserve(entry.target); }
-      });
-    }, { threshold: 0.6 });
-    targets.forEach(t => io.observe(t));
-  })();
 
   // ---- Interactive 3D stack globe (Fibonacci sphere, drag + momentum) ----
   (function initGlobe() {
